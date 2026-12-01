@@ -21,6 +21,14 @@ const money = (value: number) =>
 const lineTotal = (line: ProformaDraftLine) =>
   Math.round(toNumber(line.quantity) * toNumber(line.price) * (1 - toNumber(line.discount) / 100) * 100) / 100
 
+// VPC (wholesale, without VAT) is MPC less 14.53 %, exactly MPC / 1.17, as the
+// API prints it; both in pfennigs, and vpcOf(mpcOf(x)) is always x again.
+// Only the proforma has them: the product prices never change.
+const VAT = 1.17
+const cents = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
+const vpcOf = (mpc: number) => cents(mpc / VAT)
+const mpcOf = (vpc: number) => cents(vpc * VAT)
+
 // an A4 page and the grey margin around it in the proforma
 const SHEET_WIDTH = 834
 
@@ -46,6 +54,8 @@ const OfferProformaModal: React.FC<{
   const [html, setHtml] = useState('')
   const [busy, setBusy] = useState<'' | 'save' | 'send' | 'reset'>('')
   const [confirming, setConfirming] = useState(false)
+  // the VPC as it is being typed (index -> text); otherwise it follows the MPC
+  const [vpcTyping, setVpcTyping] = useState<Record<number, string>>({})
   const previewTimer = useRef<ReturnType<typeof setTimeout>>()
   const previewBox = useRef<HTMLDivElement>(null)
   const [previewScale, setPreviewScale] = useState(0.7)
@@ -65,6 +75,7 @@ const OfferProformaModal: React.FC<{
         return
       }
       setDraft(result.draft)
+      setVpcTyping({})
       setSaved(result.saved)
       setOrderChanged(!!result.orderChanged)
       setDirty(false)
@@ -111,7 +122,27 @@ const OfferProformaModal: React.FC<{
     draft && change({ ...draft, customer: { ...draft.customer, [field]: value } })
   const setLine = (index: number, field: keyof ProformaDraftLine, value: string) =>
     draft && change({ ...draft, lines: draft.lines.map((line, i) => (i === index ? { ...line, [field]: value } : line)) })
-  const removeLine = (index: number) => draft && change({ ...draft, lines: draft.lines.filter((_, i) => i !== index) })
+  // the MPC typed: the VPC follows it
+  const setMpc = (index: number, value: string) => {
+    setVpcTyping(({ [index]: _typed, ...rest }) => rest)
+    setLine(index, 'price', value)
+  }
+  // the VPC typed: the MPC follows it (VAT on top)
+  const setVpc = (index: number, value: string) => {
+    setVpcTyping((current) => ({ ...current, [index]: value }))
+    if (!draft) return
+    const typed = String(value ?? '').trim()
+    change({
+      ...draft,
+      lines: draft.lines.map((line, i) => (i === index ? { ...line, price: typed ? mpcOf(toNumber(typed)) : '' } : line)),
+    })
+  }
+  const vpcText = (index: number, line: ProformaDraftLine) =>
+    vpcTyping[index] ?? (String(line.price ?? '').trim() === '' ? '' : vpcOf(toNumber(line.price)).toFixed(2))
+  const removeLine = (index: number) => {
+    setVpcTyping({})
+    if (draft) change({ ...draft, lines: draft.lines.filter((_, i) => i !== index) })
+  }
   const addLine = () => draft && change({ ...draft, lines: [...draft.lines, emptyLine()] })
 
   const save = async () => {
@@ -135,6 +166,7 @@ const OfferProformaModal: React.FC<{
     setBusy('')
     if (result) {
       setDraft(result.draft)
+      setVpcTyping({})
       setSaved(false)
       setDirty(false)
     }
@@ -206,7 +238,9 @@ const OfferProformaModal: React.FC<{
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{tx('Lines')}</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{tx('Prices with VAT, rabat in %')}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {tx('MPC with VAT, VPC without VAT (MPC less 14.53%), rabat in %')}
+                    </span>
                   </div>
                   <div className="space-y-3">
                     {draft.lines.map((line, index) => (
@@ -224,7 +258,7 @@ const OfferProformaModal: React.FC<{
                             <HiOutlineTrash className="h-5 w-5" />
                           </button>
                         </div>
-                        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5 sm:items-end">
+                        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-6 sm:items-end">
                           <label className="text-xs text-gray-500 dark:text-gray-400">
                             {tx('Unit')}
                             <TextInput className={input} value={line.unit} onChange={(e) => setLine(index, 'unit', e.target.value)} />
@@ -233,9 +267,19 @@ const OfferProformaModal: React.FC<{
                             {tx('Quantity')}
                             <TextInput className={input} inputMode="decimal" value={String(line.quantity)} onChange={(e) => setLine(index, 'quantity', e.target.value)} />
                           </label>
-                          <label className="text-xs text-gray-500 dark:text-gray-400">
-                            {tx('Price with VAT')}
-                            <TextInput className={input} inputMode="decimal" value={String(line.price)} onChange={(e) => setLine(index, 'price', e.target.value)} />
+                          <label className="text-xs text-gray-500 dark:text-gray-400" title={tx('Retail price with VAT; the VPC follows it')}>
+                            {tx('MPC (with VAT)')}
+                            <TextInput className={input} inputMode="decimal" value={String(line.price)} onChange={(e) => setMpc(index, e.target.value)} />
+                          </label>
+                          <label className="text-xs text-gray-500 dark:text-gray-400" title={tx('Wholesale price without VAT: MPC less 14.53%; the MPC follows it')}>
+                            {tx('VPC (without VAT)')}
+                            <TextInput
+                              className={input}
+                              inputMode="decimal"
+                              value={vpcText(index, line)}
+                              onChange={(e) => setVpc(index, e.target.value)}
+                              onBlur={() => setVpcTyping(({ [index]: _typed, ...rest }) => rest)}
+                            />
                           </label>
                           <label className="text-xs text-gray-500 dark:text-gray-400">
                             {tx('Rabat %')}

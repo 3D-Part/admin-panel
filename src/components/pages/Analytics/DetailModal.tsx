@@ -136,6 +136,14 @@ const OrdersTable: React.FC<{ list: AnalyticsOrder[]; withShipping: boolean; loa
             >
               {order.orderNumber}
             </a>
+            {order.fromProforma && (
+              <span
+                title={tx('Counted by the proforma sent')}
+                className="ml-1.5 rounded bg-blue-100 px-1.5 py-0.5 text-xs font-semibold text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+              >
+                {tx('Proforma')}
+              </span>
+            )}
           </td>
           <td className={`${cell} whitespace-nowrap`}>{dateLabel(order.createdAt)}</td>
           <td className={cell}>

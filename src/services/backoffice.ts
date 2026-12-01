@@ -96,6 +96,8 @@ export type AnalyticsOrder = {
   revenue: number
   shippingCharged: number
   total: number
+  /** counted by the proforma sent for it (its own prices and rabat per line), not by the order */
+  fromProforma?: boolean
 }
 
 export type Analytics = {
