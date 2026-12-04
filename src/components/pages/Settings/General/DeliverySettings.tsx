@@ -18,6 +18,8 @@ export type CourierForm = {
   active: boolean
   // free delivery with this courier from this products price; '' = the shop's limit
   freeFrom: string
+  // never free with this courier
+  noFree: boolean
 }
 
 export type DeliveryForm = {
@@ -46,6 +48,7 @@ export const deliveryForm = (delivery: any): DeliveryForm => {
       logo: courier.logo ?? '',
       active: courier.active !== false,
       freeFrom: Number(courier.freeFrom) > 0 ? String(courier.freeFrom) : '',
+      noFree: courier.noFree === true,
     })),
   }
 }
@@ -75,7 +78,8 @@ export const deliverySettings = (form: DeliveryForm) => ({
     description: courier.description.trim(),
     logo: courier.logo,
     active: courier.active,
-    freeFrom: parseFloat(courier.freeFrom) > 0 ? parseFloat(courier.freeFrom) : 0,
+    freeFrom: !courier.noFree && parseFloat(courier.freeFrom) > 0 ? parseFloat(courier.freeFrom) : 0,
+    noFree: courier.noFree,
   })),
 })
 
@@ -189,7 +193,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
               )}
             </div>
             <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-[1fr_120px_150px]">
+              <div className={`grid gap-3 ${courier.noFree ? 'sm:grid-cols-[1fr_120px]' : 'sm:grid-cols-[1fr_120px_150px]'}`}>
                 <div>
                   <Label htmlFor={`courier-name-${courier.id}`} value={tx('Name')} />
                   <TextInput
@@ -212,6 +216,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                     onChange={(e) => setCourier(courier.id, { price: e.target.value })}
                   />
                 </div>
+                {!courier.noFree && (
                 <div>
                   <Label htmlFor={`courier-free-${courier.id}`} value={tx('Free from (KM)')} />
                   <TextInput
@@ -224,9 +229,17 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                     onChange={(e) => setCourier(courier.id, { freeFrom: e.target.value })}
                   />
                 </div>
+                )}
               </div>
+              <ToggleSwitch
+                checked={!courier.noFree}
+                label={tx('Can be free')}
+                onChange={(on) => setCourier(courier.id, { noFree: !on })}
+              />
               <p className="-mt-1 text-xs text-gray-500 dark:text-gray-400">
-                {parseFloat(courier.freeFrom) > 0
+                {courier.noFree
+                  ? tx('Never free: the customer always pays this courier and the site says nothing about free delivery for it.')
+                  : parseFloat(courier.freeFrom) > 0
                   ? tx('Free with this courier for orders from {limit} KM.', { limit: courier.freeFrom })
                   : value.freeDeliveryEnabled && parseFloat(value.freeDeliveryLimit) > 0
                     ? tx('Empty: the shop limit applies ({limit} KM).', { limit: value.freeDeliveryLimit })
@@ -287,7 +300,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
             set({
               couriers: [
                 ...value.couriers,
-                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true, freeFrom: '' },
+                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true, freeFrom: '', noFree: false },
               ],
             })
           }
