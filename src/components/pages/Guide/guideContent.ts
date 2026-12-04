@@ -502,7 +502,15 @@ const sr: GuideSection[] = [
         steps: [
           'Podešavanja → Dostava.',
           'Uključi Besplatna dostava preko limita i upiši od kojeg iznosa (cijena artikala).',
-          'Sačuvaj. Isključeno znači da se dostava uvijek plaća.',
+          'Sačuvaj. Isključeno znači da se dostava plaća (osim kod pošte sa svojim limitom).',
+        ],
+      },
+      {
+        title: 'Poseban limit za jednu poštu',
+        steps: [
+          'Podešavanja → Dostava, kod pošte upiši Besplatna od (KM).',
+          'Sa tom poštom je dostava besplatna od tog iznosa, bez obzira na opšti limit i prekidač.',
+          'Prazno polje: za tu poštu važi opšti limit (ili se uvijek plaća ako je prekidač isključen). Sačuvaj podešavanja.',
         ],
       },
     ],
@@ -1012,7 +1020,15 @@ const en: GuideSection[] = [
         steps: [
           'Settings → Delivery.',
           'Switch on Free delivery over a limit and type from which amount (the products price).',
-          'Save. Switched off means the delivery is always paid.',
+          'Save. Switched off means the delivery is paid (except with a courier that has its own limit).',
+        ],
+      },
+      {
+        title: 'Own limit for one courier',
+        steps: [
+          'Settings → Delivery, type Free from (KM) on the courier.',
+          'With that courier the delivery is free from that amount, whatever the shop limit and switch say.',
+          'Empty: the shop limit applies to that courier (or it is always paid when the switch is off). Save Settings.',
         ],
       },
     ],

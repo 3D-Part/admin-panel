@@ -16,6 +16,8 @@ export type CourierForm = {
   description: string
   logo: string
   active: boolean
+  // free delivery with this courier from this products price; '' = the shop's limit
+  freeFrom: string
 }
 
 export type DeliveryForm = {
@@ -43,6 +45,7 @@ export const deliveryForm = (delivery: any): DeliveryForm => {
       description: courier.description ?? '',
       logo: courier.logo ?? '',
       active: courier.active !== false,
+      freeFrom: Number(courier.freeFrom) > 0 ? String(courier.freeFrom) : '',
     })),
   }
 }
@@ -55,6 +58,7 @@ export const deliveryFormProblem = (form: DeliveryForm): string | null => {
   for (const courier of form.couriers) {
     if (!courier.name.trim()) return 'Every courier needs a name'
     if (!(parseFloat(courier.price) >= 0)) return 'Every courier needs its price (0 or more)'
+    if (courier.freeFrom.trim() && !(parseFloat(courier.freeFrom) >= 0)) return 'A courier\'s free delivery limit must be 0 or more'
   }
   return null
 }
@@ -71,6 +75,7 @@ export const deliverySettings = (form: DeliveryForm) => ({
     description: courier.description.trim(),
     logo: courier.logo,
     active: courier.active,
+    freeFrom: parseFloat(courier.freeFrom) > 0 ? parseFloat(courier.freeFrom) : 0,
   })),
 })
 
@@ -131,10 +136,10 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
         ) : null}
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {value.freeDeliveryEnabled
-            ? tx('Orders whose products cost {limit} KM or more get free delivery, whatever courier is picked.', {
+            ? tx('Orders whose products cost {limit} KM or more get free delivery. A courier with its own limit below uses its own.', {
                 limit: value.freeDeliveryLimit || '…',
               })
-            : tx('Switched off: the delivery is always paid, whatever the order costs.')}
+            : tx('Switched off: the delivery is paid, whatever the order costs, except with a courier that has its own limit below.')}
         </p>
       </div>
 
@@ -184,7 +189,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
               )}
             </div>
             <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+              <div className="grid gap-3 sm:grid-cols-[1fr_120px_150px]">
                 <div>
                   <Label htmlFor={`courier-name-${courier.id}`} value={tx('Name')} />
                   <TextInput
@@ -207,7 +212,26 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                     onChange={(e) => setCourier(courier.id, { price: e.target.value })}
                   />
                 </div>
+                <div>
+                  <Label htmlFor={`courier-free-${courier.id}`} value={tx('Free from (KM)')} />
+                  <TextInput
+                    id={`courier-free-${courier.id}`}
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={courier.freeFrom}
+                    placeholder={value.freeDeliveryEnabled && value.freeDeliveryLimit ? value.freeDeliveryLimit : tx('none')}
+                    onChange={(e) => setCourier(courier.id, { freeFrom: e.target.value })}
+                  />
+                </div>
               </div>
+              <p className="-mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {parseFloat(courier.freeFrom) > 0
+                  ? tx('Free with this courier for orders from {limit} KM.', { limit: courier.freeFrom })
+                  : value.freeDeliveryEnabled && parseFloat(value.freeDeliveryLimit) > 0
+                    ? tx('Empty: the shop limit applies ({limit} KM).', { limit: value.freeDeliveryLimit })
+                    : tx('Empty: always paid with this courier.')}
+              </p>
               <div>
                 <Label htmlFor={`courier-description-${courier.id}`} value={tx('Description for the customer (optional)')} />
                 <Textarea
@@ -263,7 +287,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
             set({
               couriers: [
                 ...value.couriers,
-                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true },
+                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true, freeFrom: '' },
               ],
             })
           }
