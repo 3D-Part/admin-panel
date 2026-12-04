@@ -1,0 +1,296 @@
+'use client'
+import { tx } from '@/shared/i18n'
+
+import React, { useState } from 'react'
+import { Button, Checkbox, Label, TextInput, Textarea, ToggleSwitch } from 'flowbite-react'
+import { HiArrowDown, HiArrowUp, HiTrash } from 'react-icons/hi'
+import { toast } from 'react-toastify'
+import { usePictureUpload } from './PageImages'
+
+const S3_URL = process.env.S3_URL
+
+export type CourierForm = {
+  id: string
+  name: string
+  price: string
+  description: string
+  logo: string
+  active: boolean
+}
+
+export type DeliveryForm = {
+  // the price when there are no couriers
+  cost: string
+  freeDeliveryEnabled: boolean
+  freeDeliveryLimit: string
+  couriers: CourierForm[]
+}
+
+export const EMPTY_DELIVERY: DeliveryForm = { cost: '', freeDeliveryEnabled: false, freeDeliveryLimit: '', couriers: [] }
+
+/** The settings as the API keeps them -> the form. */
+export const deliveryForm = (delivery: any): DeliveryForm => {
+  const limit = Number(delivery?.freeDeliveryLimit) || 0
+  return {
+    cost: delivery?.cost?.toString() ?? '',
+    // settings from before the switch: the limit always applied
+    freeDeliveryEnabled: typeof delivery?.freeDeliveryEnabled === 'boolean' ? delivery.freeDeliveryEnabled : limit > 0,
+    freeDeliveryLimit: limit ? String(limit) : '',
+    couriers: (Array.isArray(delivery?.couriers) ? delivery.couriers : []).map((courier: any) => ({
+      id: String(courier.id),
+      name: courier.name ?? '',
+      price: courier.price?.toString() ?? '',
+      description: courier.description ?? '',
+      logo: courier.logo ?? '',
+      active: courier.active !== false,
+    })),
+  }
+}
+
+/** Why the delivery cannot be saved, or null. */
+export const deliveryFormProblem = (form: DeliveryForm): string | null => {
+  if (form.freeDeliveryEnabled && !(parseFloat(form.freeDeliveryLimit) > 0)) {
+    return 'Free delivery over a limit needs the limit (more than 0 KM)'
+  }
+  for (const courier of form.couriers) {
+    if (!courier.name.trim()) return 'Every courier needs a name'
+    if (!(parseFloat(courier.price) >= 0)) return 'Every courier needs its price (0 or more)'
+  }
+  return null
+}
+
+/** The form -> what is saved. */
+export const deliverySettings = (form: DeliveryForm) => ({
+  cost: parseFloat(form.cost) || 0,
+  freeDeliveryEnabled: form.freeDeliveryEnabled,
+  freeDeliveryLimit: parseFloat(form.freeDeliveryLimit) || 0,
+  couriers: form.couriers.map((courier) => ({
+    id: courier.id,
+    name: courier.name.trim(),
+    price: parseFloat(courier.price) || 0,
+    description: courier.description.trim(),
+    logo: courier.logo,
+    active: courier.active,
+  })),
+})
+
+/**
+ * Settings → Delivery: the couriers the customer picks from at the checkout
+ * (logo, name, price, description) and free delivery over a limit, switched
+ * on or off. With no courier the site has one delivery price, as before.
+ */
+const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: DeliveryForm) => void }> = ({
+  value,
+  onChange,
+}) => {
+  const upload = usePictureUpload()
+  const [uploading, setUploading] = useState<string | null>(null)
+
+  const set = (patch: Partial<DeliveryForm>) => onChange({ ...value, ...patch })
+  const setCourier = (id: string, patch: Partial<CourierForm>) =>
+    set({ couriers: value.couriers.map((courier) => (courier.id === id ? { ...courier, ...patch } : courier)) })
+  const move = (index: number, by: number) => {
+    const couriers = [...value.couriers]
+    const [courier] = couriers.splice(index, 1)
+    couriers.splice(index + by, 0, courier)
+    set({ couriers })
+  }
+
+  const uploadLogo = async (id: string, file?: File) => {
+    if (!file) return
+    setUploading(id)
+    const key = await upload(file)
+    setUploading(null)
+    if (key) setCourier(id, { logo: key })
+    else toast(tx('Upload failed'), { type: 'error', autoClose: 2000 })
+  }
+
+  const active = value.couriers.filter((courier) => courier.active && courier.name.trim())
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+        <ToggleSwitch
+          checked={value.freeDeliveryEnabled}
+          label={tx('Free delivery over a limit')}
+          onChange={(freeDeliveryEnabled) => set({ freeDeliveryEnabled })}
+        />
+        {value.freeDeliveryEnabled ? (
+          <div className="max-w-xs">
+            <Label htmlFor="freeDeliveryLimit" value={tx('Free from (KM, products price)')} />
+            <TextInput
+              id="freeDeliveryLimit"
+              type="number"
+              step="0.01"
+              min="0"
+              value={value.freeDeliveryLimit}
+              placeholder="130.00"
+              onChange={(e) => set({ freeDeliveryLimit: e.target.value })}
+            />
+          </div>
+        ) : null}
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {value.freeDeliveryEnabled
+            ? tx('Orders whose products cost {limit} KM or more get free delivery, whatever courier is picked.', {
+                limit: value.freeDeliveryLimit || '…',
+              })
+            : tx('Switched off: the delivery is always paid, whatever the order costs.')}
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <p className="text-base font-semibold text-gray-900 dark:text-white">{tx('Couriers')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {tx('The customer picks one at the checkout and sees its logo, price and description. The first one is picked in advance.')}
+          </p>
+        </div>
+
+        {value.couriers.map((courier, index) => (
+          <div
+            key={courier.id}
+            className="grid gap-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700 sm:grid-cols-[96px_1fr]"
+          >
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex h-16 w-24 items-center justify-center overflow-hidden rounded border border-gray-200 bg-white dark:border-gray-600">
+                {courier.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img alt="" src={`${S3_URL}/${courier.logo}`} className="max-h-full max-w-full object-contain" />
+                ) : (
+                  <span className="text-xs text-gray-400">{tx('No logo')}</span>
+                )}
+              </div>
+              <label className="cursor-pointer text-xs text-purple-600 hover:underline dark:text-purple-300">
+                {uploading === courier.id ? tx('Uploading...') : courier.logo ? tx('Change logo') : tx('Add logo')}
+                <input
+                  type="file"
+                  accept="image/webp,image/jpeg,image/png,image/svg+xml"
+                  className="hidden"
+                  disabled={uploading === courier.id}
+                  onChange={(e) => {
+                    uploadLogo(courier.id, e.target.files?.[0])
+                    e.target.value = ''
+                  }}
+                />
+              </label>
+              {courier.logo && (
+                <button
+                  type="button"
+                  className="text-xs text-gray-500 hover:underline"
+                  onClick={() => setCourier(courier.id, { logo: '' })}
+                >
+                  {tx('Remove logo')}
+                </button>
+              )}
+            </div>
+            <div className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+                <div>
+                  <Label htmlFor={`courier-name-${courier.id}`} value={tx('Name')} />
+                  <TextInput
+                    id={`courier-name-${courier.id}`}
+                    value={courier.name}
+                    maxLength={60}
+                    placeholder="BH Pošta"
+                    onChange={(e) => setCourier(courier.id, { name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor={`courier-price-${courier.id}`} value={tx('Price (KM)')} />
+                  <TextInput
+                    id={`courier-price-${courier.id}`}
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={courier.price}
+                    placeholder="10.00"
+                    onChange={(e) => setCourier(courier.id, { price: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor={`courier-description-${courier.id}`} value={tx('Description for the customer (optional)')} />
+                <Textarea
+                  id={`courier-description-${courier.id}`}
+                  rows={2}
+                  maxLength={500}
+                  value={courier.description}
+                  placeholder={tx('e.g. Delivery in 1-2 working days, paid on delivery.')}
+                  onChange={(e) => setCourier(courier.id, { description: e.target.value })}
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`courier-active-${courier.id}`}
+                    checked={courier.active}
+                    onChange={(e) => setCourier(courier.id, { active: e.target.checked })}
+                  />
+                  <Label htmlFor={`courier-active-${courier.id}`} value={tx('Offered on the site')} />
+                </div>
+                <div className="flex gap-2">
+                  <Button size="xs" color="gray" disabled={index === 0} aria-label={tx('Move up')} onClick={() => move(index, -1)}>
+                    <HiArrowUp />
+                  </Button>
+                  <Button
+                    size="xs"
+                    color="gray"
+                    disabled={index === value.couriers.length - 1}
+                    aria-label={tx('Move down')}
+                    onClick={() => move(index, 1)}
+                  >
+                    <HiArrowDown />
+                  </Button>
+                  <Button
+                    size="xs"
+                    color="failure"
+                    aria-label={tx('Remove courier')}
+                    onClick={() => set({ couriers: value.couriers.filter((x) => x.id !== courier.id) })}
+                  >
+                    <HiTrash />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        <Button
+          size="sm"
+          color="gray"
+          disabled={value.couriers.length >= 10}
+          onClick={() =>
+            set({
+              couriers: [
+                ...value.couriers,
+                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true },
+              ],
+            })
+          }
+        >
+          {tx('Add courier')}
+        </Button>
+
+        {active.length === 0 && (
+          <div className="max-w-xs">
+            <Label htmlFor="deliveryCost" value={tx('Delivery price without couriers (KM)')} />
+            <TextInput
+              id="deliveryCost"
+              type="number"
+              step="0.01"
+              min="0"
+              value={value.cost}
+              placeholder="0.00"
+              onChange={(e) => set({ cost: e.target.value })}
+            />
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              {tx('No courier is offered, so the customer does not pick one and pays this price.')}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default DeliverySettings

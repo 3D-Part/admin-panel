@@ -225,6 +225,7 @@ const OrderDetails: React.FC<OrderDetailsType> = ({
     description,
     postCode,
     shippingPrice,
+    deliveryCourier,
     discount,
     products,
     companyPdv,
@@ -397,7 +398,10 @@ const OrderDetails: React.FC<OrderDetailsType> = ({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <OrderDetail name="Subtotal" value={`${price} KM`} />
-            <OrderDetail name="Shipping" value={`${shippingPrice} KM`} />
+            <OrderDetail
+              name="Shipping"
+              value={`${shippingPrice} KM${deliveryCourier ? ` · ${deliveryCourier}` : ''}`}
+            />
             <OrderDetail
               name="Discount"
               value={discount ? `${discount} KM` : '0 KM'}

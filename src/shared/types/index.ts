@@ -313,6 +313,8 @@ export interface Order {
   price: string
   products: OrderProduct[]
   shippingPrice: string
+  // the courier the customer picked at the checkout
+  deliveryCourier?: string | null
   status: string
   street: string
   total: string

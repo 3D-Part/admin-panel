@@ -7,6 +7,7 @@ import { useShopSettingsStore } from '@/store/store'
 import { toast } from 'react-toastify'
 import { HiPlus, HiTrash } from 'react-icons/hi'
 import { useSearchParams } from 'next/navigation'
+import DeliverySettings, { DeliveryForm, EMPTY_DELIVERY, deliveryForm, deliveryFormProblem, deliverySettings } from './DeliverySettings'
 import PageImages, { PageImage } from './PageImages'
 import ContentBannersSettings, { ContentBanner, contentBannersProblem, readContentBanners } from './ContentBannersSettings'
 import HomeTilesSettings, { HomeTile, DEFAULT_HOME_TILES, homeTilesProblem, readHomeTiles } from './HomeTilesSettings'
@@ -91,7 +92,7 @@ const TABS: Record<string, { title: string; help: string }> = {
   },
   delivery: {
     title: 'Delivery',
-    help: 'What delivery costs the customer, and from which order value it is free.',
+    help: 'The couriers the customer picks at the checkout with their prices, and free delivery over a limit.',
   },
   company: {
     title: 'Company details',
@@ -151,10 +152,6 @@ interface BannerSettings {
   text: string
 }
 
-interface DeliverySettings {
-  cost: string
-  freeDeliveryLimit: string
-}
 
 interface CompanyDetails {
   emails: string[]
@@ -173,7 +170,7 @@ interface SocialMediaSettings {
 
 interface SettingsFormData {
   banner: BannerSettings
-  delivery: DeliverySettings
+  delivery: DeliveryForm
   company: CompanyDetails
   socialMedia: SocialMediaSettings
   tierList: TierRow[]
@@ -210,10 +207,7 @@ const GeneralSettings = () => {
     banner: {
       text: '',
     },
-    delivery: {
-      cost: '',
-      freeDeliveryLimit: '',
-    },
+    delivery: EMPTY_DELIVERY,
     company: {
       emails: [''],
       phone: '',
@@ -268,11 +262,7 @@ const GeneralSettings = () => {
           banner: {
             text: settings.banner?.text || '',
           },
-          delivery: {
-            cost: settings.delivery?.cost?.toString() || '',
-            freeDeliveryLimit:
-              settings.delivery?.freeDeliveryLimit?.toString() || '',
-          },
+          delivery: deliveryForm(settings.delivery),
           company: {
             emails:
               settings.company?.emails?.length > 0
@@ -446,6 +436,11 @@ const GeneralSettings = () => {
       })
       return
     }
+    const deliveryProblem = deliveryFormProblem(formData.delivery)
+    if (deliveryProblem) {
+      toast(tx(deliveryProblem), { type: 'error', autoClose: 3500 })
+      return
+    }
     const categoryProblem = tierCategoriesProblem(formData.tierList)
     if (categoryProblem) {
       toast(tx(categoryProblem), { type: 'error', autoClose: 3500 })
@@ -459,11 +454,7 @@ const GeneralSettings = () => {
         banner: {
           text: formData.banner.text,
         },
-        delivery: {
-          cost: parseFloat(formData.delivery.cost) || 0,
-          freeDeliveryLimit:
-            parseFloat(formData.delivery.freeDeliveryLimit) || 0,
-        },
+        delivery: deliverySettings(formData.delivery),
         company: {
           emails: formData.company.emails.filter(
             (email) => email.trim() !== ''
@@ -947,55 +938,10 @@ const GeneralSettings = () => {
 
           {tab === 'delivery' && (
           <div id="delivery" className="scroll-mt-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Delivery Cost */}
-              <div className="w-full">
-                <div className="mb-2 block">
-                  <Label
-                    className="text-base"
-                    htmlFor="deliveryCost"
-                    value={tx("Delivery Cost")}
-                  />
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    {tx("Standard delivery charge")}
-                  </p>
-                </div>
-                <TextInput
-                  name="delivery.cost"
-                  onChange={handleInputChange}
-                  id="deliveryCost"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.delivery.cost}
-                  placeholder="0.00"
-                />
-              </div>
-
-              {/* Free Delivery Limit */}
-              <div className="w-full">
-                <div className="mb-2 block">
-                  <Label
-                    className="text-base"
-                    htmlFor="freeDeliveryLimit"
-                    value={tx("Free Delivery Threshold")}
-                  />
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    {tx("Minimum order value for free delivery")}
-                  </p>
-                </div>
-                <TextInput
-                  name="delivery.freeDeliveryLimit"
-                  onChange={handleInputChange}
-                  id="freeDeliveryLimit"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.delivery.freeDeliveryLimit}
-                  placeholder="0.00"
-                />
-              </div>
-            </div>
+            <DeliverySettings
+              value={formData.delivery}
+              onChange={(delivery) => setFormData((prev) => ({ ...prev, delivery }))}
+            />
           </div>
           )}
 
