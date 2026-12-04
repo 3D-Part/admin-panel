@@ -24,12 +24,15 @@ type TableItemType = {
   order: Order
   stepLists: StepLists
   profile?: CustomerProfile
+  // the logo of the picked courier, from Settings → Delivery
+  courierLogo?: string
 }
 
 export const TableItem: React.FC<TableItemType> = ({
   order,
   stepLists,
   profile,
+  courierLogo,
 }) => {
   const {
     fullName,
@@ -129,10 +132,19 @@ export const TableItem: React.FC<TableItemType> = ({
         <Table.Cell>
           <div className="flex flex-col">
             <span>{city}</span>
-            {/* the courier the customer picked at the checkout */}
-            {order.deliveryCourier && (
-              <span className="text-xs text-gray-500 dark:text-gray-400" title={tx('Courier')}>
-                {order.deliveryCourier}
+            {/* the picked courier: its logo (name on hover), else its name;
+                no courier on the order (before the couriers): the usual express delivery */}
+            {courierLogo && order.deliveryCourier ? (
+              <span
+                className="mt-1 flex h-7 w-14 items-center justify-center overflow-hidden rounded border border-gray-200 bg-white p-0.5 dark:border-gray-600"
+                title={order.deliveryCourier}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`${process.env.S3_URL}/${courierLogo}`} alt={order.deliveryCourier} className="max-h-full max-w-full object-contain" />
+              </span>
+            ) : (
+              <span className="mt-1 text-xs text-gray-500 dark:text-gray-400" title={tx('Courier')}>
+                {order.deliveryCourier || tx('Express delivery')}
               </span>
             )}
           </div>

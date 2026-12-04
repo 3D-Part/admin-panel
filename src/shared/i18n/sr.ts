@@ -1624,7 +1624,7 @@ const sr: Record<string, string> = {
   "Free from (KM)": "Besplatna od (KM)",
   "Can be free": "Može biti besplatna",
   "Courier": "Pošta",
-  "Not picked": "Nije birana",
+  "Express delivery": "Brza pošta",
   "Never free: the customer always pays this courier and the site says nothing about free delivery for it.": "Nikad besplatna: kupac ovu poštu uvijek plaća, a sajt za nju ne piše ništa o besplatnoj dostavi.",
   "none": "nema",
   "Free with this courier for orders from {limit} KM.": "Sa ovom poštom besplatno za narudžbe od {limit} KM.",

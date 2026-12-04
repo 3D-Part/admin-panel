@@ -29,11 +29,21 @@ export const OrdersTable = () => {
   const { getShopSettings } = useShopSettingsStore()
   // the steps of orders and of offers; each row picks by its status
   const [stepLists, setStepLists] = useState<StepLists>({ orders: [], offers: [] })
+  // courier name -> its logo (Settings → Delivery); an order keeps the name
+  const [courierLogos, setCourierLogos] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    getShopSettings().then((data) =>
+    getShopSettings().then((data) => {
       setStepLists(readStepLists(data?.settings))
-    )
+      const couriers = (data?.settings as any)?.delivery?.couriers
+      const logos: Record<string, string> = {}
+      if (Array.isArray(couriers)) {
+        couriers.forEach((courier: any) => {
+          if (courier?.name && courier?.logo) logos[String(courier.name).trim().toLowerCase()] = String(courier.logo)
+        })
+      }
+      setCourierLogos(logos)
+    })
   }, [getShopSettings])
 
   const fetchOrdersData = useCallback(async () => {
@@ -100,6 +110,7 @@ export const OrdersTable = () => {
                       key={order.id}
                       order={order}
                       stepLists={stepLists}
+                      courierLogo={courierLogos[(order.deliveryCourier ?? '').trim().toLowerCase()]}
                       profile={profiles[order.email?.toLowerCase()]}
                     />
                   )
