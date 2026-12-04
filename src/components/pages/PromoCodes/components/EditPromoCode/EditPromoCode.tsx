@@ -9,6 +9,7 @@ import React, { SyntheticEvent, useRef, useState } from 'react'
 import { toast } from 'react-toastify'
 import { Loader } from '@/components/common'
 import PromoCategories from '@/components/pages/PromoCodes/components/PromoCategories/PromoCategories'
+import FirstOrderOnly from '@/components/pages/PromoCodes/components/FirstOrderOnly/FirstOrderOnly'
 import PromoCodeHeader from '../AddEditPromoCodeHedaer/Header'
 import isoToDatetimeLocal, { datetimeLocalToIso } from '@/shared/helpers/isoToDatetimeLocal'
 import AssignUsers from './components/AssignUsers/AssignUsers'
@@ -17,6 +18,7 @@ import { useSingleFlight } from '@/shared/hooks/useEnterSave'
 const EditPromoCode: React.FC = () => {
   const { editPromoCode, activePromoCode } = usePromoCodesSliceStore()
   const [categoryIds, setCategoryIds] = useState<string[]>((activePromoCode as any)?.categoryIds ?? [])
+  const [firstOrderOnly, setFirstOrderOnly] = useState<boolean>(activePromoCode?.firstOrderOnly ?? false)
 
   const [loader, setLoader] = useState(false)
   const promoCodeDataRef = useRef<PromoCodeFormBody>({
@@ -57,6 +59,7 @@ const EditPromoCode: React.FC = () => {
       endsAt: datetimeLocalToIso(promoCodeDataRef.current.endsAt),
       discountPercentage: promoCodeDataRef.current.discountPercentage,
       categoryIds,
+      firstOrderOnly,
     }
 
     setLoader(true)
@@ -130,6 +133,8 @@ const EditPromoCode: React.FC = () => {
         </div>
 
         <PromoCategories value={categoryIds} onChange={setCategoryIds} />
+
+        <FirstOrderOnly value={firstOrderOnly} onChange={setFirstOrderOnly} />
 
         {/* START DATE */}
         <div className="w-full">

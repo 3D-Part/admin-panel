@@ -54,7 +54,7 @@ export const TableItem: React.FC<TableItemType> = ({
         >
           <div className="flex justify-start items-center gap-3">
             {code}
-            {(promocode as any).firstOrderOnly && (
+            {promocode.firstOrderOnly && (
               <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900 dark:text-purple-200">
                 {tx('First order only')}
               </span>

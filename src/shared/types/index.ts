@@ -434,6 +434,9 @@ export interface PromoCode {
   createdAt: string
   updatedAt: string
   userPromotionCode: any[]
+  categoryIds?: string[]
+  // counts only on the customer's first order (the welcome code)
+  firstOrderOnly?: boolean
 }
 
 export interface PromoCodesData {
@@ -447,6 +450,7 @@ export interface PromoCodeFormBody {
   startsAt: string
   endsAt: string
   discountPercentage: number
+  firstOrderOnly?: boolean
 }
 
 export interface UsersToPromoCode {

@@ -1634,6 +1634,7 @@ const sr: Record<string, string> = {
   "Every courier needs a name": "Svaka pošta treba naziv",
   "Every courier needs its price (0 or more)": "Svaka pošta treba cijenu (0 ili više)",
   "First order only": "Samo prva narudžba",
+  "Counts only on the customer’s first order. The newest such code is the welcome code a customer gets for saying yes to the shop’s e-mails.": "Važi samo na prvu narudžbu kupca. Najnoviji takav kod je kod dobrodošlice koji kupac dobije kad pristane na mejlove o akcijama.",
   "Shop e-mails:": "Mejlovi o akcijama:",
   "Not answered yet": "Još nije odgovorio",
   "Yes": "Da",

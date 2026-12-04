@@ -91,6 +91,8 @@ export const promoCodesSlice: StateCreator<PromoCodesSliceInterface> = (
       startsAt: promoCode.startsAt,
       endsAt: promoCode.endsAt,
       discountPercentage: promoCode.discountPercentage,
+      categoryIds: promoCode.categoryIds ?? [],
+      firstOrderOnly: promoCode.firstOrderOnly ?? false,
     }
 
     try {
@@ -114,6 +116,8 @@ export const promoCodesSlice: StateCreator<PromoCodesSliceInterface> = (
       startsAt: promoCode.startsAt,
       endsAt: promoCode.endsAt,
       discountPercentage: promoCode.discountPercentage,
+      categoryIds: promoCode.categoryIds ?? [],
+      firstOrderOnly: promoCode.firstOrderOnly ?? false,
     }
 
     try {
