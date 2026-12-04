@@ -126,7 +126,17 @@ export const TableItem: React.FC<TableItemType> = ({
             )}
           </div>
         </Table.Cell>
-        <Table.Cell>{city}</Table.Cell>
+        <Table.Cell>
+          <div className="flex flex-col">
+            <span>{city}</span>
+            {/* the courier the customer picked at the checkout */}
+            {order.deliveryCourier && (
+              <span className="text-xs text-gray-500 dark:text-gray-400" title={tx('Courier')}>
+                {order.deliveryCourier}
+              </span>
+            )}
+          </div>
+        </Table.Cell>
         <Table.Cell>{formattedDate}</Table.Cell>
         <Table.Cell>{price}KM</Table.Cell>
         <Table.Cell

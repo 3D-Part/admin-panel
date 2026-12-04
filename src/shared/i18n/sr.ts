@@ -1623,6 +1623,8 @@ const sr: Record<string, string> = {
   "Switched off: the delivery is paid, whatever the order costs, except with a courier that has its own limit below.": "Isključeno: dostava se plaća bez obzira na iznos, osim kod pošte koja ispod ima svoj limit.",
   "Free from (KM)": "Besplatna od (KM)",
   "Can be free": "Može biti besplatna",
+  "Courier": "Pošta",
+  "Not picked": "Nije birana",
   "Never free: the customer always pays this courier and the site says nothing about free delivery for it.": "Nikad besplatna: kupac ovu poštu uvijek plaća, a sajt za nju ne piše ništa o besplatnoj dostavi.",
   "none": "nema",
   "Free with this courier for orders from {limit} KM.": "Sa ovom poštom besplatno za narudžbe od {limit} KM.",
