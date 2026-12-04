@@ -3,12 +3,130 @@ import { tx } from '@/shared/i18n'
 
 import React, { SyntheticEvent, useCallback, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Badge, Button, Label, Table, TextInput, Textarea, ToggleSwitch } from 'flowbite-react'
+import { Badge, Button, Checkbox, Label, Table, TextInput, Textarea, ToggleSwitch } from 'flowbite-react'
 import { HiPencil, HiPlus, HiTrash } from 'react-icons/hi'
 import { toast } from 'react-toastify'
 import TextEditor from '@/components/common/TextEditor'
 import InfoPagesAPI, { InfoPage, InfoPageInput, infoPageError } from '@/services/infoPages'
 import { URLPartsEnum } from '@/shared/enums'
+import SettingsAPI, { PageImageSetting } from '@/services/settings'
+import { usePictureUpload } from '../General/PageImages'
+
+const S3_URL = process.env.S3_URL
+const pageKey = (slug: string) => `info:${slug}`
+
+/**
+ * The picture at the top of the page, kept in the page images of the settings
+ * (page "info:<slug>"), so it shows in Settings → Page images too.
+ */
+const PageTopImage: React.FC<{
+  image: PageImageSetting | null
+  // changes the picture from what it is at that moment (two uploads can end in any order)
+  update: (change: (image: PageImageSetting | null) => PageImageSetting | null) => void
+}> = ({ image, update }) => {
+  const upload = usePictureUpload()
+  const [uploading, setUploading] = useState<Record<string, boolean>>({})
+  const onChange = (next: PageImageSetting | null) => update(() => next)
+
+  const put = async (field: 'desktop' | 'mobile', file?: File) => {
+    if (!file) return
+    setUploading((current) => ({ ...current, [field]: true }))
+    const key = await upload(file)
+    setUploading((current) => ({ ...current, [field]: false }))
+    if (!key) {
+      toast(tx('Upload failed'), { type: 'error', autoClose: 2000 })
+      return
+    }
+    update((current) => ({
+      ...(current ?? { id: `${Date.now()}`, page: '', desktop: '', mobile: '', alt: '', link: '', active: true }),
+      [field]: key,
+    }))
+  }
+
+  return (
+    <div className="space-y-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+      <div>
+        <p className="text-sm font-semibold text-gray-900 dark:text-white">{tx('Picture at the top of the page')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {tx('Optional. Shown above the title; also listed in Settings → Page images. Saved with Save page.')}
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(['desktop', 'mobile'] as const).map((field) => (
+          <div key={field}>
+            <Label
+              htmlFor={`info-image-${field}`}
+              value={field === 'desktop' ? tx('Desktop image, 2880 x 1080') : tx('Phone image, 1080 x 1680')}
+            />
+            <input
+              id={`info-image-${field}`}
+              type="file"
+              accept="image/webp,image/jpeg,image/png"
+              disabled={uploading[field]}
+              className="block w-full text-sm text-gray-900 dark:text-white"
+              onChange={(e) => {
+                put(field, e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+            {image?.[field] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img alt="" src={`${S3_URL}/${image[field]}`} className="mt-2 h-20 rounded object-cover" />
+            )}
+          </div>
+        ))}
+      </div>
+      {(uploading.desktop || uploading.mobile) && <p className="text-xs text-gray-500 dark:text-gray-400">{tx('Uploading...')}</p>}
+      {image && (
+        <>
+          {!image.desktop && (
+            <p className="text-xs text-red-600 dark:text-red-400">
+              {tx('Not shown: desktop image is missing')}
+            </p>
+          )}
+          {image.desktop && !image.mobile && (
+            <p className="text-xs text-amber-700 dark:text-amber-300">
+              {tx('Phones get the desktop image until a phone image is added.')}
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="info-image-alt" value={tx('Image description, for Google')} />
+              <TextInput
+                id="info-image-alt"
+                value={image.alt}
+                maxLength={200}
+                onChange={(e) => onChange({ ...image, alt: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label htmlFor="info-image-link" value={tx('Link when clicked (optional)')} />
+              <TextInput
+                id="info-image-link"
+                value={image.link}
+                placeholder={tx('/shop/sale')}
+                onChange={(e) => onChange({ ...image, link: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="info-image-active"
+                checked={image.active}
+                onChange={(e) => onChange({ ...image, active: e.target.checked })}
+              />
+              <Label htmlFor="info-image-active" value={tx('Shown on the site')} />
+            </div>
+            <Button size="xs" color="failure" onClick={() => onChange(null)}>
+              <HiTrash className="mr-1" /> {tx('Remove image')}
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
 
 const EMPTY: InfoPageInput = {
   title: '',
@@ -49,6 +167,8 @@ const List: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
     if (!window.confirm(tx('Delete the page "{title}"? Its address stops working on the site.', { title: page.title }))) return
     try {
       await InfoPagesAPI.remove(page.id)
+      // its picture goes with it
+      SettingsAPI.setPageImages(pageKey(page.slug), []).catch(() => undefined)
       toast(tx('Page deleted'), { type: 'success', autoClose: 2000 })
       load()
     } catch {
@@ -128,11 +248,26 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
   // the address follows the title until it is typed by hand
   const [slugTouched, setSlugTouched] = useState(!isNew)
   const [saving, setSaving] = useState(false)
+  // the picture at the top: the first image of this page in the settings, the
+  // rest (added in Page images) are kept as they are
+  const [topImage, setTopImage] = useState<PageImageSetting | null>(null)
+  const [otherImages, setOtherImages] = useState<PageImageSetting[]>([])
+  const [imageChanged, setImageChanged] = useState(false)
+  // the address the images are saved under now
+  const [savedKey, setSavedKey] = useState<string | null>(null)
 
   useEffect(() => {
     if (isNew) return
     InfoPagesAPI.get(id)
-      .then((data) =>
+      .then((data) => {
+        SettingsAPI.getShopSettings().then((settings) => {
+          const images = ((settings?.settings?.pageImages as PageImageSetting[]) ?? []).filter(
+            (image) => image.page === pageKey(data.slug)
+          )
+          setTopImage(images[0] ?? null)
+          setOtherImages(images.slice(1))
+        })
+        setSavedKey(pageKey(data.slug))
         setPage({
           title: data.title,
           slug: data.slug,
@@ -143,7 +278,7 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
           showInFooter: data.showInFooter,
           position: data.position,
         })
-      )
+      })
       .catch(() => {
         toast(tx('The page could not be loaded'), { type: 'error', autoClose: 3000 })
         onClose()
@@ -164,7 +299,23 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
     try {
       const body = { ...page, position: Number(page.position) || 0 }
       const saved = isNew ? await InfoPagesAPI.create(body) : await InfoPagesAPI.update(id, body)
-      toast(tx('Page saved. The site shows it within a minute.'), { type: 'success', autoClose: 2500 })
+      const key = pageKey(saved.slug)
+      if (imageChanged || (savedKey && savedKey !== key)) {
+        const images = [...(topImage?.desktop ? [topImage] : []), ...otherImages]
+        try {
+          await SettingsAPI.setPageImages(key, images, savedKey ?? undefined)
+          setSavedKey(key)
+          setImageChanged(false)
+        } catch {
+          toast(tx('The page is saved, but its picture could not be saved. Try Save page again.'), {
+            type: 'error',
+            autoClose: 5000,
+          })
+        }
+      } else {
+        setSavedKey(key)
+      }
+      toast(tx('Page saved. The site shows it within 5 minutes.'), { type: 'success', autoClose: 2500 })
       setPage((current) => ({ ...(current as InfoPageInput), slug: saved.slug }))
       onSaved(saved.id)
     } catch (error) {
@@ -206,6 +357,13 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
               />
             </div>
           </div>
+          <PageTopImage
+            image={topImage}
+            update={(change) => {
+              setTopImage(change)
+              setImageChanged(true)
+            }}
+          />
           <div>
             <Label htmlFor="info-body" value={tx('Text')} />
             <TextEditor

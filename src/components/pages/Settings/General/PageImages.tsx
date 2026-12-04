@@ -6,6 +6,7 @@ import { Badge, Button, Checkbox, Label, Select, TextInput } from 'flowbite-reac
 import { HiTrash } from 'react-icons/hi'
 import { toast } from 'react-toastify'
 import { StoreManagerAPI } from '@/services'
+import InfoPagesAPI, { InfoPage } from '@/services/infoPages'
 import { useCategoryStore, useS3ManagerStore } from '@/store/store'
 
 export type PageImage = {
@@ -20,6 +21,22 @@ export type PageImage = {
 
 const S3_URL = process.env.S3_URL
 
+/** Uploads a picture to the image bucket: its key, or null when it failed. */
+export const usePictureUpload = () => {
+  const { getS3FormData } = useS3ManagerStore()
+  return async (file: File): Promise<string | null> => {
+    const s3Data = await getS3FormData()
+    if (!s3Data) return null
+    const formData = new FormData()
+    for (const [key, field] of Object.entries(s3Data.fields)) {
+      formData.append(key, field)
+    }
+    formData.append('file', file)
+    const uploaded = await StoreManagerAPI.uploadImagesOnS3(formData, s3Data.url)
+    return uploaded ? s3Data.fields.key : null
+  }
+}
+
 const PageImages: React.FC<{
   scope: 'home' | 'pages'
   value: PageImage[]
@@ -31,12 +48,20 @@ const PageImages: React.FC<{
   )
 
   const { fetchAllCategories, allCategories } = useCategoryStore()
-  const { getS3FormData } = useS3ManagerStore()
+  const upload = usePictureUpload()
   const [uploading, setUploading] = useState(false)
+  const [infoPages, setInfoPages] = useState<InfoPage[]>([])
 
   useEffect(() => {
     fetchAllCategories()
   }, [fetchAllCategories])
+
+  useEffect(() => {
+    if (scope !== 'pages') return
+    InfoPagesAPI.list()
+      .then(setInfoPages)
+      .catch(() => setInfoPages([]))
+  }, [scope])
 
   const change = (id: string, changes: Partial<PageImage>) =>
     onChange(value.map((image) => (image.id === id ? { ...image, ...changes } : image)))
@@ -46,6 +71,11 @@ const PageImages: React.FC<{
     if (page === 'shop') return tx("All shop pages")
     if (page === 'all') return tx("All products")
     if (page === 'product') return tx("All product pages")
+    if (page.startsWith('info:')) {
+      const slug = page.slice('info:'.length)
+      const info = infoPages.find((x) => x.slug === slug)
+      return tx("Info page: {title}", { title: info?.title ?? slug })
+    }
     const slug = page.replace('category:', '')
     const category = allCategories.find((x) => x.slug === slug)
     return tx("Category: {slug}", { slug: category?.name ?? slug })
@@ -69,19 +99,6 @@ const PageImages: React.FC<{
   }
 
   const activeImages = images.filter((image) => image.active && image.desktop)
-
-  const upload = async (file: File): Promise<string | null> => {
-    const s3Data = await getS3FormData()
-    if (!s3Data) return null
-
-    const formData = new FormData()
-    for (const [key, field] of Object.entries(s3Data.fields)) {
-      formData.append(key, field)
-    }
-    formData.append('file', file)
-    const uploaded = await StoreManagerAPI.uploadImagesOnS3(formData, s3Data.url)
-    return uploaded ? s3Data.fields.key : null
-  }
 
   const uploadTo = async (
     id: string,
@@ -135,9 +152,19 @@ const PageImages: React.FC<{
                 <option value="product">{tx("All product pages")}</option>
                 {allCategories.map((category) => (
                   <option key={category.id} value={`category:${category.slug}`}>
-                    Category: {category.name}
+                    {tx("Category: {slug}", { slug: category.name })}
                   </option>
                 ))}
+                {infoPages.map((info) => (
+                  <option key={info.id} value={`info:${info.slug}`}>
+                    {tx("Info page: {title}", { title: info.title })}
+                  </option>
+                ))}
+                {/* an info page that is gone (or renamed) stays readable */}
+                {image.page.startsWith('info:') &&
+                  !infoPages.some((info) => `info:${info.slug}` === image.page) && (
+                    <option value={image.page}>{pageLabel(image.page)}</option>
+                  )}
               </Select>
             </div>
           )}

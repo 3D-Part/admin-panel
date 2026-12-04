@@ -35,9 +35,31 @@ const updateShopSettings = async (
   }
 }
 
+/** A picture at the top of a page of the site (settings `pageImages`). */
+export interface PageImageSetting {
+  id: string
+  page: string
+  desktop: string
+  mobile: string
+  alt: string
+  link: string
+  active: boolean
+}
+
+/**
+ * Replaces the images of one page only (e.g. "info:<slug>"); `from` is the
+ * page's earlier key when its address changed. Throws when it is refused.
+ */
+const setPageImages = (page: string, images: PageImageSetting[], from?: string) =>
+  API.put<{ page: string; images: PageImageSetting[]; from?: string }, PageImageSetting[]>(
+    `${API_BASE_URL}/shop/settings/page-images`,
+    { page, images, ...(from && from !== page ? { from } : {}) }
+  )
+
 const SettingsAPI = {
   getShopSettings,
   updateShopSettings,
+  setPageImages,
 }
 
 export default SettingsAPI

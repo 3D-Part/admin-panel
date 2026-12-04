@@ -1375,7 +1375,7 @@ const sr: Record<string, string> = {
   "Yes, place {n}": "Da, mjesto {n}",
   "The page could not be loaded": "Stranicu nije moguće učitati",
   "The page needs a title": "Stranica mora imati naslov",
-  "Page saved. The site shows it within a minute.": "Stranica je sačuvana. Sajt je prikazuje za najviše minut.",
+  "Page saved. The site shows it within 5 minutes.": "Stranica je sačuvana. Sajt je prikazuje za najviše 5 minuta.",
   "Address on the site": "Adresa na sajtu",
   "The text of the page...": "Tekst stranice...",
   "A page that is not published cannot be opened on the site.": "Stranica koja nije objavljena ne može se otvoriti na sajtu.",
@@ -1605,6 +1605,12 @@ const sr: Record<string, string> = {
   'To pay': 'Za uplatu',
   'Fill again from the order': 'Ponovo popuni iz narudžbe',
   'Send by email': 'Pošalji mejlom',
+  "Info page: {title}": "Info stranica: {title}",
+  "Picture at the top of the page": "Slika na vrhu stranice",
+  "Optional. Shown above the title; also listed in Settings → Page images. Saved with Save page.": "Nije obavezna. Prikazuje se iznad naslova, a vidi se i u Podešavanja → Slike stranica. Čuva se dugmetom Sačuvaj stranicu.",
+  "Phones get the desktop image until a phone image is added.": "Dok ne dodaš sliku za telefon, telefoni dobijaju sliku za računar.",
+  "The page is saved, but its picture could not be saved. Try Save page again.": "Stranica je sačuvana, ali slika nije. Klikni ponovo Sačuvaj stranicu.",
+  "Uploading...": "Učitavam...",
 }
 
 export default sr
