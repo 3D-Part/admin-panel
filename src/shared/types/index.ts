@@ -378,6 +378,9 @@ export interface User {
   createdAt: string
   // the last sign-in; null when not known (before it was tracked, or never)
   lastLoginAt?: string | null
+  // the answer to the shop's e-mails: null until asked
+  marketingConsent?: boolean | null
+  marketingConsentAt?: string | null
   orders: Order[]
   permissions: UserPermissions[]
 }

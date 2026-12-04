@@ -217,7 +217,7 @@ const sr: GuideSection[] = [
     notes: [
       'Artikli → Nema na stanju pokazuje sve čega nema, da znaš šta naručiti.',
       'Zastavice artikala kupci nikad ne vide. Prave se u Podešavanja → Zastavice artikala.',
-      'Na sajtu se novi artikal pojavi na vrhu liste kad se prvi put objavi. Kad ga isključiš pa ponovo uključiš, ostaje na svom starom mjestu.',
+      'Na sajtu se artikal pojavi na vrhu liste kad ga objaviš. Kad ga isključiš pa ponovo uključiš, opet ide na vrh, kao nov.',
     ],
   },
   {
@@ -375,6 +375,8 @@ const sr: GuideSection[] = [
     title: 'Pretplatnici i newsletter',
     what: [
       'Pretplatnici su ljudi koji su se sami prijavili na newsletter (u podnožju sajta ili u kartici koja iskače). Nisu svi registrovani kupci.',
+      'Prijavljeni kupac koji se još nije izjasnio dobije prozor: Želite li primati mejlove o akcijama i novitetima? Da ga stavi među pretplatnike (i na Zoho listu), Ne ga skine. Odgovor se vidi u Kupci → kupac (Mejlovi o akcijama) i kupac ga mijenja u svom profilu.',
+      'Ko kaže Da prije prve narudžbe dobije kod DOBRODOSLI5 za 5% na prvu narudžbu, na ekranu i na mejl. Kod važi samo jednom i samo za prvu narudžbu.',
       'Newsletter se piše u adminu, a šalje ga Zoho Campaigns. Zoho dodaje link za odjavu i broji otvaranja.',
     ],
     tasks: [
@@ -446,7 +448,8 @@ const sr: GuideSection[] = [
         steps: [
           'Info stranice → nova stranica.',
           'Upiši naslov, adresu i tekst. Uključi Objavljeno i izaberi da li ide u podnožje sajta.',
-          'Sačuvaj.',
+          'Slika na vrhu (nije obavezna): u dijelu Slika na vrhu stranice izaberi sliku za računar (2880 x 1080) i za telefon (1080 x 1680).',
+          'Sačuvaj stranicu. Slika se vidi i u Podešavanja → Slike stranica, gdje se može birati i info stranica.',
         ],
       },
     ],
@@ -481,10 +484,31 @@ const sr: GuideSection[] = [
     title: 'Podaci o firmi, dostava i osvježavanje sajta',
     what: [
       'Podaci o firmi: mejl, telefon, adresa, JIB i žiro račun. Ispisuju se na sajtu i na predračunu.',
-      'Dostava: koliko dostava košta i od kojeg iznosa narudžbe je besplatna.',
+      'Dostava: pošte koje kupac bira pri narudžbi (logo, naziv, cijena i opis) i besplatna dostava preko limita.',
       'Osvježavanje sajta (na dnu Podataka o firmi): sajt sam pokupi promjene iz admina za najviše 5 minuta. Dugme Osvježi sajt sada mu to javi odmah.',
     ],
+    tasks: [
+      {
+        title: 'Dodati poštu za dostavu',
+        steps: [
+          'Podešavanja → Dostava → Dodaj poštu.',
+          'Dodaj logo, upiši naziv (npr. BH Pošta), cijenu i opis za kupca (npr. za koliko dana stiže).',
+          'Strelicama poredaj pošte. Prva je kupcu unaprijed izabrana.',
+          'Sačuvaj podešavanja (Save Settings).',
+        ],
+      },
+      {
+        title: 'Besplatna dostava preko limita',
+        steps: [
+          'Podešavanja → Dostava.',
+          'Uključi Besplatna dostava preko limita i upiši od kojeg iznosa (cijena artikala).',
+          'Sačuvaj. Isključeno znači da se dostava uvijek plaća.',
+        ],
+      },
+    ],
     notes: [
+      'Pošta s isključenim Ponuđena na sajtu se ne nudi kupcima. Bez ijedne pošte kupac ne bira, plaća jednu cijenu dostave.',
+      'Izabrana pošta piše na narudžbi (Detalji → Shipping) i u mejlovima o narudžbi.',
       'Bez žiro računa predračun se ne može poslati.',
       'Polje Tajna mora biti isto kao REVALIDATE_SECRET na hostingu sajta. Ne mijenjaj ga bez dogovora.',
     ],
@@ -522,6 +546,7 @@ const sr: GuideSection[] = [
     title: 'Chat asistent na sajtu',
     what: [
       'Dugme Pitajte asistenta dolje desno na sajtu je AI asistent. Odgovara samo o 3D štampi i artiklima prodavnice i šalje kupca na podršku kad ne zna.',
+      'Na pitanje za najjeftiniji ili najskuplji artikal (npr. najjeftiniji PETG) poreda sve odgovarajuće artikle po cijeni koju kupac plaća (i akcijskoj) i kaže prvi.',
     ],
     tasks: [
       {
@@ -556,7 +581,8 @@ const sr: GuideSection[] = [
     what: [
       'Filteri: na računaru su lijevo, inicijalno zatvoreni, da stane više artikala u red. Otvaraju se plavim jezičkom Filteri na lijevoj ivici. Na telefonu je dugme Filteri iznad artikala.',
       'Newsletter kartica: poslije 20 sekundi ili pola stranice kupcu se ponudi prijava na newsletter. Ako je zatvori, ne vraća se 30 dana.',
-      'Korpa pokazuje koliko fali do besplatne dostave. Preporuke u korpi su iz Grupe proizvoda.',
+      'Korpa pokazuje koliko fali do besplatne dostave (samo kad je besplatna dostava uključena). Preporuke u korpi su iz Grupe proizvoda.',
+      'Pri narudžbi kupac bira poštu. Cijena dostave i UKUPNO odmah prate izabranu poštu.',
       'Firme koje naruče na sajtu plaćaju virmanom. Njihova narudžba dođe u Ponude i šalješ im predračun.',
     ],
   },
@@ -747,7 +773,7 @@ const en: GuideSection[] = [
     notes: [
       'Products → Out of stock shows everything that is missing, so you know what to order.',
       'Customers never see product flags. They are made in Settings → Product flags.',
-      'A new product shows at the top of the site when it is published for the first time. Switched off and on again, it keeps its old place.',
+      'A product shows at the top of the site when it is published. Switched off and on again, it goes back to the top, like a new one.',
     ],
   },
   {
@@ -870,6 +896,8 @@ const en: GuideSection[] = [
     title: 'Subscribers and the newsletter',
     what: [
       'Subscribers are people who signed up for the newsletter themselves (in the footer of the site or in the card that pops up). Not all registered customers.',
+      'A logged in customer who has not answered yet gets a window: Do you want e-mails about sales and new products? Yes puts them among the subscribers (and on the Zoho list), No takes them off. The answer shows in Users → the customer (Shop e-mails) and the customer changes it in their profile.',
+      'A customer who says Yes before their first order gets the code DOBRODOSLI5 for 5% off the first order, on the screen and by e-mail. It works once and only on the first order.',
       'The newsletter is written in the admin and sent by Zoho Campaigns, which adds the unsubscribe link and counts the opens.',
     ],
     tasks: [
@@ -931,7 +959,12 @@ const en: GuideSection[] = [
       },
       {
         title: 'Make an info page',
-        steps: ['Info pages → new page.', 'Type the title, the address and the text. Switch on Published and choose whether it goes into the footer.', 'Save.'],
+        steps: [
+          'Info pages → new page.',
+          'Type the title, the address and the text. Switch on Published and choose whether it goes into the footer.',
+          'Picture on top (optional): in Picture at the top of the page pick the desktop image (2880 x 1080) and the phone image (1080 x 1680).',
+          'Save page. The picture also shows in Settings → Page images, where an info page can be picked too.',
+        ],
       },
     ],
     notes: [
@@ -961,10 +994,31 @@ const en: GuideSection[] = [
     title: 'Company details, delivery and site refresh',
     what: [
       'Company details: e-mail, phone, address, JIB and bank account. They show on the site and on the proforma.',
-      'Delivery: what delivery costs and from which order value it is free.',
+      'Delivery: the couriers the customer picks at the checkout (logo, name, price and description) and free delivery over a limit.',
       'Site refresh (at the bottom of Company details): the site picks up the admin\'s changes within 5 minutes. Refresh the site now tells it at once.',
     ],
+    tasks: [
+      {
+        title: 'Add a courier',
+        steps: [
+          'Settings → Delivery → Add courier.',
+          'Add the logo, type the name (e.g. BH Pošta), the price and the description for the customer (e.g. how many days it takes).',
+          'Order the couriers with the arrows. The first one is picked for the customer in advance.',
+          'Save Settings.',
+        ],
+      },
+      {
+        title: 'Free delivery over a limit',
+        steps: [
+          'Settings → Delivery.',
+          'Switch on Free delivery over a limit and type from which amount (the products price).',
+          'Save. Switched off means the delivery is always paid.',
+        ],
+      },
+    ],
     notes: [
+      'A courier with Offered on the site off is not offered. With no courier the customer does not pick and pays one delivery price.',
+      'The picked courier shows on the order (Details → Shipping) and in the order e-mails.',
       'Without a bank account the proforma cannot be sent.',
       'The Secret field must be the same as REVALIDATE_SECRET on the site\'s hosting. Do not change it without agreeing first.',
     ],
@@ -1000,7 +1054,10 @@ const en: GuideSection[] = [
   {
     id: 'assistant',
     title: 'Chat assistant on the site',
-    what: ['The Ask the assistant button at the bottom right of the site is an AI assistant. It answers only about 3D printing and the shop\'s products and sends the customer to the support when it does not know.'],
+    what: [
+      'The Ask the assistant button at the bottom right of the site is an AI assistant. It answers only about 3D printing and the shop\'s products and sends the customer to the support when it does not know.',
+      'Asked for the cheapest or the most expensive product (e.g. the cheapest PETG), it orders all matching products by the price the customer pays (sale prices too) and names the first.',
+    ],
     tasks: [{ title: 'Switch the chat on or off', steps: ['Settings → Chat assistant.', 'Switch Show the chat on the site on or off and save.'] }],
     notes: [
       'Daily spending limit: when the chat spends that much in a day, it hides until tomorrow and the admin shows a notice.',
@@ -1025,7 +1082,8 @@ const en: GuideSection[] = [
     what: [
       'Filters: on a computer they are on the left, closed at first so more products fit in a row. The blue Filteri tab on the left edge opens them. On a phone the Filteri button is above the products.',
       'Newsletter card: after 20 seconds or half the page the customer is offered the newsletter. Closed, it does not come back for 30 days.',
-      'The cart shows how much is missing for free delivery. Its recommendations come from Product groups.',
+      'The cart shows how much is missing for free delivery (only when free delivery is on). Its recommendations come from Product groups.',
+      'At the checkout the customer picks the courier. The delivery price and the total follow the pick at once.',
       'Companies that order on the site pay by bank transfer. Their order arrives in Offers and you send them a proforma.',
     ],
   },

@@ -296,6 +296,14 @@ const UserDetails: React.FC<UserDetailsType> = ({
             <UserDetail name="Provider:" value={provider} />
             <UserDetail name={tx('Registered:')} value={shortDateTime(user.createdAt, true)} />
             <UserDetail name={tx('Last login:')} value={shortDateTime(user.lastLoginAt, true)} />
+            <UserDetail
+              name={tx('Shop e-mails:')}
+              value={
+                user.marketingConsent == null
+                  ? tx('Not answered yet')
+                  : `${tx(user.marketingConsent ? 'Yes' : 'No')}, ${shortDateTime(user.marketingConsentAt, true)}`
+              }
+            />
             <div className="flex w-full flex-wrap gap-4">
               <UserDetail
                 name="Available points:"

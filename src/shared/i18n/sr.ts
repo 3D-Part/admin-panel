@@ -1633,6 +1633,10 @@ const sr: Record<string, string> = {
   "Free delivery over a limit needs the limit (more than 0 KM)": "Za besplatnu dostavu preko limita upiši limit (više od 0 KM)",
   "Every courier needs a name": "Svaka pošta treba naziv",
   "Every courier needs its price (0 or more)": "Svaka pošta treba cijenu (0 ili više)",
+  "First order only": "Samo prva narudžba",
+  "Shop e-mails:": "Mejlovi o akcijama:",
+  "Not answered yet": "Još nije odgovorio",
+  "Yes": "Da",
 }
 
 export default sr
