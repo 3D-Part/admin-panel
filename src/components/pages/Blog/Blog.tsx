@@ -10,6 +10,7 @@ import { toast } from 'react-toastify'
 import TextEditor from '@/components/common/TextEditor'
 import BlogAPI, { BlogCategory, BlogPost, BlogPostInput, blogError, showBlogError } from '@/services/blog'
 import { URLPartsEnum } from '@/shared/enums'
+import { useEnterSave } from '@/shared/hooks/useEnterSave'
 
 const EMPTY: BlogPostInput = {
   title: '',
@@ -289,6 +290,9 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const file = useRef<HTMLInputElement>(null)
+  // Enter in a one-line field saves the post as it is (published or draft)
+  const saveRef = useRef<() => unknown>(() => undefined)
+  const onEnter = useEnterSave(() => saveRef.current(), saving)
 
   useEffect(() => {
     if (isNew) return
@@ -355,6 +359,7 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
   }
 
   const published = saved?.status === 'publish'
+  saveRef.current = () => save(published ? 'publish' : 'draft')
 
   return (
     <form
@@ -362,6 +367,7 @@ const Editor: React.FC<{ id: string; onClose: () => void; onSaved: (id: string) 
         e.preventDefault()
         save(published ? 'publish' : 'draft')
       }}
+      onKeyDown={onEnter}
       className="space-y-5"
     >
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
