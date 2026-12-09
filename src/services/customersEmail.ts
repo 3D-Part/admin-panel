@@ -9,6 +9,10 @@ export type CustomersEmailBody = {
   content: string
   // a promo code each chosen customer gets as a reward
   promoCodeId?: string | null
+  // full address of an uploaded picture, shown under the headline
+  imageUrl?: string | null
+  // the content is HTML
+  html?: boolean
 }
 
 /** Sends the admin's own e-mail to the chosen customers. */

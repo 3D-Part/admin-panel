@@ -5,7 +5,9 @@ import { WarningModal } from '@/components/common'
 import PromoCodesAPI from '@/services/promoCodes'
 import { sendEmailToCustomers } from '@/services/customersEmail'
 import { PromoCode, User } from '@/shared/types'
-import { Button, Label, Modal, Select, TextInput, Textarea } from 'flowbite-react'
+import { Button, FileInput, Label, Modal, Select, TextInput, Textarea, ToggleSwitch } from 'flowbite-react'
+import { StoreManagerAPI } from '@/services'
+import { useS3ManagerStore } from '@/store/store'
 import React, { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import { useModalScroll } from '@/shared/hooks/useModalScroll'
@@ -16,7 +18,7 @@ type Props = {
   onClear: () => void
 }
 
-const empty = { subject: '', headline: '', content: '', promoCodeId: '' }
+const empty = { subject: '', headline: '', content: '', promoCodeId: '', imageUrl: '' }
 
 /** The bar above the customers table and the e-mail the admin writes to the ticked customers. */
 export const CustomersEmail: React.FC<Props> = ({ selected, onClear }) => {
@@ -25,6 +27,10 @@ export const CustomersEmail: React.FC<Props> = ({ selected, onClear }) => {
   const [loading, setLoading] = useState(false)
   const [form, setForm] = useState(empty)
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([])
+  const [html, setHtml] = useState(false)
+  const [preview, setPreview] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const { getS3FormData } = useS3ManagerStore()
   useModalScroll(isOpen)
 
   useEffect(() => {
@@ -37,9 +43,26 @@ export const CustomersEmail: React.FC<Props> = ({ selected, onClear }) => {
 
   if (selected.length === 0) return null
 
+  // stored in the image bucket like the product images; the e-mail links to it
+  const upload = async (file?: File) => {
+    if (!file) return
+    setUploading(true)
+    const s3Data = await getS3FormData()
+    let uploaded = false
+    if (s3Data?.url) {
+      const formData = new FormData()
+      for (const [key, field] of Object.entries(s3Data.fields)) formData.append(key, field as string)
+      formData.append('file', file)
+      uploaded = await StoreManagerAPI.uploadImagesOnS3(formData, s3Data.url)
+      if (uploaded) setForm((f) => ({ ...f, imageUrl: `${process.env.S3_URL}/${s3Data.fields.key}` }))
+    }
+    setUploading(false)
+    if (!uploaded) toast(tx('Upload failed'), { type: 'error', autoClose: 2500 })
+  }
+
   const set = (name: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [name]: e.target.value }))
-  const ready = form.subject.trim() && form.headline.trim() && form.content.trim()
+  const ready = form.subject.trim() && (html || form.headline.trim()) && form.content.trim() && !uploading
   const promo = promoCodes.find((p) => p.id === form.promoCodeId)
 
   const send = async () => {
@@ -50,6 +73,8 @@ export const CustomersEmail: React.FC<Props> = ({ selected, onClear }) => {
       headline: form.headline,
       content: form.content,
       promoCodeId: form.promoCodeId || null,
+      imageUrl: form.imageUrl || null,
+      html,
     })
     setLoading(false)
     setConfirm(false)
@@ -64,6 +89,8 @@ export const CustomersEmail: React.FC<Props> = ({ selected, onClear }) => {
     })
     setIsOpen(false)
     setForm(empty)
+    setHtml(false)
+    setPreview(false)
     onClear()
   }
 
@@ -94,13 +121,57 @@ export const CustomersEmail: React.FC<Props> = ({ selected, onClear }) => {
             <TextInput id="ce-subject" value={form.subject} onChange={set('subject')} className="mt-1" placeholder={tx('Enter email subject...')} />
           </div>
           <div>
-            <Label htmlFor="ce-headline" value={tx('Email Headline')} />
+            <Label htmlFor="ce-headline" value={html ? `${tx('Email Headline')} (${tx('optional')})` : tx('Email Headline')} />
             <TextInput id="ce-headline" value={form.headline} onChange={set('headline')} className="mt-1" placeholder={tx('Enter email headline...')} />
           </div>
           <div>
-            <Label htmlFor="ce-content" value={tx('Email message')} />
-            <Textarea id="ce-content" value={form.content} onChange={set('content')} rows={7} className="mt-1" placeholder={tx('Write your email message here...')} />
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{tx('An empty line starts a new paragraph.')}</p>
+            <Label htmlFor="ce-image" value={tx('Picture (optional)')} />
+            <FileInput id="ce-image" accept="image/*" className="mt-1" disabled={uploading} onChange={(e) => upload(e.target.files?.[0])} />
+            {uploading && <p className="mt-1 text-xs text-gray-500">{tx('Uploading...')}</p>}
+            {form.imageUrl && (
+              <div className="mt-2 flex items-start gap-2">
+                <img src={form.imageUrl} alt="" className="max-h-32 rounded border border-gray-200 dark:border-gray-700" />
+                <button type="button" className="text-xs text-red-500 hover:underline" onClick={() => setForm((f) => ({ ...f, imageUrl: '' }))}>
+                  {tx('Remove')}
+                </button>
+              </div>
+            )}
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{tx('Shown under the headline, across the whole email.')}</p>
+          </div>
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="ce-content" value={tx('Email message')} />
+              <ToggleSwitch checked={html} label="HTML" onChange={(on) => { setHtml(on); setPreview(false) }} />
+            </div>
+            {html && preview ? (
+              <iframe
+                title={tx('Preview')}
+                sandbox=""
+                className="mt-1 w-full h-72 rounded border border-gray-200 dark:border-gray-700 bg-white"
+                srcDoc={form.content}
+              />
+            ) : (
+              <Textarea
+                id="ce-content"
+                value={form.content}
+                onChange={set('content')}
+                rows={html ? 12 : 7}
+                className={`mt-1 ${html ? 'font-mono text-xs' : ''}`}
+                placeholder={html ? '<p>...</p>' : tx('Write your email message here...')}
+              />
+            )}
+            <div className="mt-1 flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <span>
+                {html
+                  ? tx('HTML: a piece of HTML goes into the shop layout; a whole document (<html> or <!DOCTYPE>) is sent exactly as written.')
+                  : tx('An empty line starts a new paragraph.')}
+              </span>
+              {html && (
+                <button type="button" className="shrink-0 text-purple-600 hover:underline" onClick={() => setPreview((p) => !p)}>
+                  {preview ? tx('Edit') : tx('Preview')}
+                </button>
+              )}
+            </div>
           </div>
           <div>
             <Label htmlFor="ce-promo" value={tx('Reward (promo code)')} />
