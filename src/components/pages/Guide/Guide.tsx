@@ -26,6 +26,20 @@ const TEXT = {
   },
 }
 
+const URL_PATTERN = /(https?:\/\/[^\s)]+)/g
+
+// addresses in the guide open in a new tab
+const withLinks = (line: string) =>
+  line.split(URL_PATTERN).map((part, i) =>
+    i % 2 === 1 ? (
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="break-all text-purple-700 underline dark:text-purple-300">
+        {part}
+      </a>
+    ) : (
+      part
+    )
+  )
+
 const sectionText = (section: GuideSection) =>
   [
     section.title,
@@ -93,7 +107,7 @@ const Guide = () => {
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{section.title}</h3>
             <div className="mt-2 space-y-1.5 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
               {section.what.map((line) => (
-                <p key={line}>{line}</p>
+                <p key={line}>{withLinks(line)}</p>
               ))}
             </div>
 
@@ -104,7 +118,7 @@ const Guide = () => {
                 </p>
                 <ol className="mt-1.5 list-decimal space-y-1 pl-6 text-sm leading-relaxed text-gray-700 marker:font-semibold marker:text-purple-600 dark:text-gray-300 dark:marker:text-purple-400">
                   {task.steps.map((step) => (
-                    <li key={step}>{step}</li>
+                    <li key={step}>{withLinks(step)}</li>
                   ))}
                 </ol>
               </div>
@@ -118,7 +132,7 @@ const Guide = () => {
                 </p>
                 <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-amber-900 dark:text-amber-100">
                   {section.notes.map((note) => (
-                    <li key={note}>{note}</li>
+                    <li key={note}>{withLinks(note)}</li>
                   ))}
                 </ul>
               </div>

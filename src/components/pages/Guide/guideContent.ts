@@ -596,6 +596,42 @@ const sr: GuideSection[] = [
     ],
   },
   {
+    id: 'claude-chrome',
+    title: 'Claude ekstenzija za Chrome',
+    what: [
+      'Claude u Chrome-u je pomoćnik koji radi u tvom pregledniku: dobiješ gotov tekst (prompt), zalijepiš ga i Claude sam klikće po adminu i uradi posao.',
+      'Treba ti Google Chrome na računaru (ne radi na telefonu) i Claude nalog s plaćenim planom.',
+      'Link do ekstenzije: https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn',
+    ],
+    tasks: [
+      {
+        title: 'Instalirati ekstenziju',
+        steps: [
+          'Otvori Google Chrome na računaru.',
+          'Otvori link: https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn (izdavač je Anthropic).',
+          'Klikni Dodaj u Chrome (Add to Chrome), pa Dodaj ekstenziju.',
+          'Gore desno klikni ikonu slagalice (Ekstenzije) i pribadaču pored Claude, da ikona stalno stoji u traci.',
+          'Klikni ikonu Claude i prijavi se svojim Claude nalogom.',
+        ],
+      },
+      {
+        title: 'Pokrenuti dobijeni prompt u adminu',
+        steps: [
+          'Otvori admin (https://admin.3dpartshop.com) i prijavi se.',
+          'Klikni ikonu Claude gore desno. Sa strane se otvori prozor za razgovor.',
+          'Zalijepi prompt koji si dobio i pošalji ga.',
+          'Kad Claude pita smije li raditi na stranici, dozvoli samo za admin.3dpartshop.com.',
+          'Prati šta radi. Kad završi, provjeri rezultat i klikni Sačuvaj ako to već nije uradio.',
+        ],
+      },
+    ],
+    notes: [
+      'Ne upisuj Claude-u lozinke i ne daj mu podatke kartica. U admin se prijavi sam.',
+      'Rad možeš zaustaviti u svakom trenutku dugmetom Stop u prozoru Claude.',
+      'Ako ikona nije vidljiva: Chrome meni (tri tačke) → Ekstenzije → Upravljanje ekstenzijama i provjeri da je Claude uključen.',
+    ],
+  },
+  {
     id: 'problems',
     title: 'Kad nešto ne radi',
     what: ['Najčešće stvari i šta uraditi:'],
@@ -1103,6 +1139,42 @@ const en: GuideSection[] = [
       'The cart shows how much is missing for free delivery (only when free delivery is on). Its recommendations come from Product groups.',
       'At the checkout the customer picks the courier. The delivery price and the total follow the pick at once.',
       'Companies that order on the site pay by bank transfer. Their order arrives in Offers and you send them a proforma.',
+    ],
+  },
+  {
+    id: 'claude-chrome',
+    title: 'Claude extension for Chrome',
+    what: [
+      'Claude in Chrome is an assistant that works in your browser: you get a ready text (prompt), paste it, and Claude clicks through the admin and does the job.',
+      'You need Google Chrome on a computer (it does not work on phones) and a Claude account with a paid plan.',
+      'The extension: https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn',
+    ],
+    tasks: [
+      {
+        title: 'Install the extension',
+        steps: [
+          'Open Google Chrome on your computer.',
+          'Open the link: https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn (the publisher is Anthropic).',
+          'Click Add to Chrome, then Add extension.',
+          'Top right, click the puzzle icon (Extensions) and the pin next to Claude, so its icon stays in the bar.',
+          'Click the Claude icon and sign in with your Claude account.',
+        ],
+      },
+      {
+        title: 'Run a prompt you got in the admin',
+        steps: [
+          'Open the admin (https://admin.3dpartshop.com) and sign in.',
+          'Click the Claude icon top right. A chat panel opens at the side.',
+          'Paste the prompt you got and send it.',
+          'When Claude asks whether it may work on the page, allow it for admin.3dpartshop.com only.',
+          'Watch what it does. When it is done, check the result and click Save if it has not.',
+        ],
+      },
+    ],
+    notes: [
+      'Do not type passwords or card details to Claude. Sign in to the admin yourself.',
+      'You can stop it any time with the Stop button in the Claude panel.',
+      'If the icon is missing: Chrome menu (three dots) → Extensions → Manage extensions and check that Claude is on.',
     ],
   },
   {
