@@ -10,6 +10,7 @@ import { useSearchParams } from 'next/navigation'
 import DeliverySettings, { DeliveryForm, EMPTY_DELIVERY, deliveryForm, deliveryFormProblem, deliverySettings } from './DeliverySettings'
 import PageImages, { PageImage } from './PageImages'
 import ContentBannersSettings, { ContentBanner, contentBannersProblem, readContentBanners } from './ContentBannersSettings'
+import HomeSectionsSettings, { HomeSection, homeSectionsProblem, readHomeSections } from './HomeSectionsSettings'
 import HomeTilesSettings, { HomeTile, DEFAULT_HOME_TILES, homeTilesProblem, readHomeTiles } from './HomeTilesSettings'
 import BillingOptions from './BillingOptions'
 import RibbonsSettings from './RibbonsSettings'
@@ -77,6 +78,10 @@ const TABS: Record<string, { title: string; help: string }> = {
   'home-tiles': {
     title: 'Home tiles',
     help: 'The two tiles under the slider on the home page, 3D filamenti and 3D printeri out of the box: picture, title, text, button and link of each. Without an uploaded picture a tile keeps the site\'s own.',
+  },
+  'home-sections': {
+    title: 'Home sections',
+    help: 'Your own product sliders on the home page, for example "Novo u ponudi". Pick the products of each one; "Pogledaj sve" opens the shop with only those products, like a sale.',
   },
   'page-images': {
     title: 'Page images',
@@ -192,6 +197,7 @@ interface SettingsFormData {
   zohoCampaigns: ZohoForm
   pageImages: PageImage[]
   homeTiles: HomeTile[]
+  homeSections: HomeSection[]
   siteRevalidate: SiteRevalidateForm
   contentBanners: ContentBanner[]
   billingOptions: BillingOption[]
@@ -239,6 +245,7 @@ const GeneralSettings = () => {
     zohoCampaigns: DEFAULT_ZOHO_FORM,
     pageImages: [],
     homeTiles: DEFAULT_HOME_TILES,
+    homeSections: [],
     siteRevalidate: DEFAULT_SITE_REVALIDATE,
     contentBanners: [],
     billingOptions: [],
@@ -297,6 +304,7 @@ const GeneralSettings = () => {
           zohoCampaigns: readZohoForm(settings.zohoCampaigns),
           pageImages: settings.pageImages ?? [],
           homeTiles: readHomeTiles(settings),
+          homeSections: readHomeSections(settings),
           siteRevalidate: readSiteRevalidate(settings),
           contentBanners: readContentBanners(settings),
           billingOptions: readBillingOptions(settings),
@@ -409,6 +417,11 @@ const GeneralSettings = () => {
       toast(tx(avatarProblem), { type: 'error', autoClose: 3500 })
       return
     }
+    const sectionProblem = homeSectionsProblem(formData.homeSections)
+    if (sectionProblem) {
+      toast(tx(sectionProblem), { type: 'error', autoClose: 3500 })
+      return
+    }
     const tileProblem = homeTilesProblem(formData.homeTiles)
     if (tileProblem) {
       toast(tx(tileProblem), { type: 'error', autoClose: 3500 })
@@ -502,6 +515,10 @@ const GeneralSettings = () => {
           text: tile.text.trim(),
           buttonLabel: tile.buttonLabel.trim(),
           link: tile.link.trim(),
+        })),
+        homeSections: formData.homeSections.map((section) => ({
+          ...section,
+          title: section.title.trim(),
         })),
         billingOptions: formData.billingOptions.filter((option) =>
           option.label.trim()
@@ -795,6 +812,15 @@ const GeneralSettings = () => {
               <HomeTilesSettings
                 value={formData.homeTiles}
                 onChange={(homeTiles) => setFormData({ ...formData, homeTiles })}
+              />
+            </div>
+          )}
+
+          {tab === 'home-sections' && (
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+              <HomeSectionsSettings
+                value={formData.homeSections}
+                onChange={(homeSections) => setFormData({ ...formData, homeSections })}
               />
             </div>
           )}
