@@ -2,7 +2,7 @@
 import { UserAvatar } from '@/components/common/UserAvatar/UserAvatar'
 import { tx } from '@/shared/i18n'
 
-import { Table } from 'flowbite-react'
+import { Checkbox, Table } from 'flowbite-react'
 import { Pagination } from '@/components/common/TablePagination/TablePagination'
 import React, { useCallback, useEffect, useState } from 'react'
 import { TableItem } from './TableItem/TableItem'
@@ -20,7 +20,12 @@ import { PaginationData, User } from '@/shared/types'
 import UserDetails from '../UserDetails/UserDetails'
 import { shortDateTime } from '@/shared/helpers/dateTimeFormat'
 
-export const UsersTable = () => {
+type UsersTableProps = {
+  selected?: Record<string, User>
+  onToggle?: (users: User[], on: boolean) => void
+}
+
+export const UsersTable: React.FC<UsersTableProps> = ({ selected = {}, onToggle }) => {
   const [loader, setLoader] = useState(true)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [isUserDetailsOpen, setIsUserDetailsOpen] = useState(false)
@@ -88,6 +93,12 @@ export const UsersTable = () => {
         key={user.id}
         title={
           <span className="inline-flex items-center gap-2">
+            <span onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                checked={!!selected[user.id]}
+                onChange={(e) => onToggle?.([user], e.target.checked)}
+              />
+            </span>
             <CustomerFlagBadge profile={profiles[user.email?.toLowerCase()]} />
             <UserAvatar image={user.image} name={fullName} size={24} />
             {fullName}
@@ -167,6 +178,13 @@ export const UsersTable = () => {
         <div className="table-body-container ">
           <Table className="w-full">
             <Table.Head className="table-header">
+              <Table.HeadCell className="table-cell w-8">
+                <Checkbox
+                  aria-label={tx('Select all on this page')}
+                  checked={currentPageUsers.length > 0 && currentPageUsers.every((u) => selected[u.id])}
+                  onChange={(e) => onToggle?.(currentPageUsers, e.target.checked)}
+                />
+              </Table.HeadCell>
               <Table.HeadCell className="table-cell w-1/6">{tx("Name")}</Table.HeadCell>
               <Table.HeadCell className="table-cell w-1/4">
                 {tx("Email")}
@@ -189,6 +207,8 @@ export const UsersTable = () => {
                     key={user.id}
                     user={user}
                     profile={profiles[user.email?.toLowerCase()]}
+                    checked={!!selected[user.id]}
+                    onCheck={(on) => onToggle?.([user], on)}
                   />
                 )
               })}

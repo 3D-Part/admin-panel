@@ -5,7 +5,7 @@ import { CustomerFlagBadge } from '@/components/common/CustomerFlag/CustomerFlag
 import { CustomerProfile } from '@/services/backoffice'
 
 import { User } from '@/shared/types'
-import { Table } from 'flowbite-react'
+import { Checkbox, Table } from 'flowbite-react'
 import React, { useState } from 'react'
 import UserDetails from '../../UserDetails/UserDetails'
 import { shortDateTime } from '@/shared/helpers/dateTimeFormat'
@@ -13,9 +13,11 @@ import { shortDateTime } from '@/shared/helpers/dateTimeFormat'
 type TableItemType = {
   user: User
   profile?: CustomerProfile
+  checked?: boolean
+  onCheck?: (on: boolean) => void
 }
 
-export const TableItem: React.FC<TableItemType> = ({ user, profile }) => {
+export const TableItem: React.FC<TableItemType> = ({ user, profile, checked = false, onCheck }) => {
   const [isUserDetailsOpen, setIsUserDetailsOpen] = useState(false)
 
   const { fullName, email, phone, city, street, availablePoints, usedPoints } =
@@ -24,6 +26,9 @@ export const TableItem: React.FC<TableItemType> = ({ user, profile }) => {
   return (
     <>
       <Table.Row className="table-row">
+        <Table.Cell className="table-cell w-8">
+          <Checkbox checked={checked} onChange={(e) => onCheck?.(e.target.checked)} />
+        </Table.Cell>
         <Table.Cell
           onClick={() => setIsUserDetailsOpen(true)}
           className="cursor-pointer font-medium table-cell w-1/6"

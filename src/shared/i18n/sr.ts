@@ -1650,6 +1650,16 @@ const sr: Record<string, string> = {
   "Shop e-mails:": "Mejlovi o akcijama:",
   "Not answered yet": "Još nije odgovorio",
   "Yes": "Da",
+  "Selected customers": "Izabrani kupci",
+  "Email to the selected customers": "Mejl izabranim kupcima",
+  "An empty line starts a new paragraph.": "Prazan red započinje novi pasus.",
+  "Reward (promo code)": "Nagrada (promo kod)",
+  "No reward": "Bez nagrade",
+  "Each selected customer gets the code on their profile, and the email shows it.": "Svaki izabrani kupac dobija kod na svoj profil, a mejl ga prikazuje.",
+  "Send the email to {count} customers and give each of them the code {code}?": "Poslati mejl kupcima ({count}) i svakom dati kod {code}?",
+  "Send the email to {count} customers?": "Poslati mejl kupcima ({count})?",
+  "Email sent to {count} customers": "Mejl poslan kupcima: {count}",
+  "Select all on this page": "Izaberi sve na ovoj stranici",
 }
 
 export default sr
