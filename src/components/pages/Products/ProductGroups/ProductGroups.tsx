@@ -263,7 +263,7 @@ const ProductGroups = () => {
             type="button"
             onClick={() => router.replace(`?own=${item.id}`)}
             className={chip(ownGroup?.id === item.id)}
-            title={[item.published && tx('Published'), item.active && tx('On the home page')].filter(Boolean).join(' · ')}
+            title={[item.published && tx('Released on the web'), item.active && tx('On the home page')].filter(Boolean).join(' · ')}
           >
             {item.title}
             <span className="ml-1 opacity-80">({item.productIds.length})</span>

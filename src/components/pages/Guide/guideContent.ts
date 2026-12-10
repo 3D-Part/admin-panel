@@ -219,7 +219,7 @@ const sr: GuideSection[] = [
           'Artikli → Grupe proizvoda → + Nova grupa.',
           'Upiši naziv i klikni Napravi grupu. Od naziva se pravi adresa stranice, npr. /shop/grupa/novo-u-ponudi, i ne mijenja se ni kad promijeniš naziv.',
           'Desno pronađi artikle i dodaj ih. Lijevo im strelicama mijenjaš redoslijed ili ih izbacuješ.',
-          'Uključi Objavljena (svoja stranica) da grupa dobije stranicu, i Na početnoj (slider) ako je hoćeš i na početnoj.',
+          'Uključi Pusti na web (svoja stranica) da grupa dobije stranicu, i Na početnoj (slider) ako je hoćeš i na početnoj.',
           'Klikni Sačuvaj. Link stranice piše ispod prekidača; možeš ga staviti i u Podešavanja → Meni.',
         ],
       },

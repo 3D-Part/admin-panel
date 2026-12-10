@@ -271,6 +271,11 @@ export const CustomGroupEditor: React.FC<{
             onChange={(active) => update({ active })}
           />
         </div>
+        {saved.published && (
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-300">
+            <span className="h-2 w-2 rounded-full bg-green-500" /> {tx('Released on the web')}
+          </span>
+        )}
         <p className="flex flex-wrap items-center gap-1 text-sm text-gray-600 dark:text-gray-300">
           {tx('Page')}:
           {saved.published || saved.active ? (
