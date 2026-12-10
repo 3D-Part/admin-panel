@@ -213,6 +213,16 @@ const sr: GuideSection[] = [
           'Izaberi grupu, desno pronađi artikal i dodaj ga. Lijevo ga izbaciš iz grupe.',
         ],
       },
+      {
+        title: 'Napraviti svoju grupu sa svojom stranicom (npr. Novo u ponudi)',
+        steps: [
+          'Artikli → Grupe proizvoda → + Nova grupa.',
+          'Upiši naziv i klikni Napravi grupu. Od naziva se pravi adresa stranice, npr. /shop/grupa/novo-u-ponudi, i ne mijenja se ni kad promijeniš naziv.',
+          'Desno pronađi artikle i dodaj ih. Lijevo im strelicama mijenjaš redoslijed ili ih izbacuješ.',
+          'Uključi Objavljena (svoja stranica) da grupa dobije stranicu, i Na početnoj (slider) ako je hoćeš i na početnoj.',
+          'Klikni Sačuvaj. Link stranice piše ispod prekidača; možeš ga staviti i u Podešavanja → Meni.',
+        ],
+      },
     ],
     notes: [
       'Artikli → Nema na stanju pokazuje sve čega nema, da znaš šta naručiti.',
@@ -813,6 +823,16 @@ const en: GuideSection[] = [
       {
         title: 'Choose what is in Super offer, Best sellers and the recommendations',
         steps: ['Products → Product groups.', 'Pick a group, find the product on the right and add it. Remove it on the left.'],
+      },
+      {
+        title: 'Make your own group with its own page (e.g. Novo u ponudi)',
+        steps: [
+          'Products → Product groups → + New group.',
+          'Type the name and click Create group. The page address is made from the name, e.g. /shop/grupa/novo-u-ponudi, and stays when you rename the group.',
+          'Find products on the right and add them. On the left, the arrows change their order and the x takes them out.',
+          'Turn on Published (its own page) to give the group a page, and On the home page (slider) to show it on the home page too.',
+          'Click Save. The page link is under the switches; you can also put it in Settings → Menu.',
+        ],
       },
     ],
     notes: [

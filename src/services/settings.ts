@@ -56,8 +56,27 @@ const setPageImages = (page: string, images: PageImageSetting[], from?: string) 
     { page, images, ...(from && from !== page ? { from } : {}) }
   )
 
+/** The admin's own product groups (settings `homeSections`), see Product groups. */
+export interface ProductGroupSetting {
+  id: string
+  title: string
+  // a slider on the home page
+  active: boolean
+  // its own page on the site, /shop/grupa/<id>
+  published: boolean
+  productIds: string[]
+}
+
+/** Replaces the own product groups only; throws when they are refused. */
+const setHomeSections = (sections: ProductGroupSetting[]) =>
+  API.put<{ sections: ProductGroupSetting[] }, ProductGroupSetting[]>(
+    `${API_BASE_URL}/shop/settings/home-sections`,
+    { sections }
+  )
+
 const SettingsAPI = {
   getShopSettings,
+  setHomeSections,
   updateShopSettings,
   setPageImages,
 }

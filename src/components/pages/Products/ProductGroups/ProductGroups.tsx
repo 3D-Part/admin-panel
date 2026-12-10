@@ -15,6 +15,7 @@ import SearchListFooter from '@/components/common/SearchListFooter/SearchListFoo
 import { useCurrentUserStore } from '@/store/store'
 import { hasPermission } from '@/shared/helpers/permissions'
 import { PermissionEnum } from '@/shared/types'
+import { CustomGroup, CustomGroupEditor, NewGroupForm, loadCustomGroups } from './CustomGroups'
 
 // Publishing is not a group here: it is switched on the product itself.
 export const PRODUCT_GROUPS: { id: ProductGroupId; title: string; help: string }[] = [
@@ -206,6 +207,20 @@ const ProductGroups = () => {
   const router = useRouter()
   const requested = params.get('group') as ProductGroupId | null
   const group = PRODUCT_GROUPS.find((item) => item.id === requested) ?? PRODUCT_GROUPS[0]
+  // the admin's own groups (?own=<id>), with their own page and home slider
+  const own = params.get('own')
+  const [customGroups, setCustomGroups] = useState<CustomGroup[]>([])
+  const [creating, setCreating] = useState(false)
+  useEffect(() => {
+    loadCustomGroups().then(setCustomGroups)
+  }, [])
+  const ownGroup = own ? customGroups.find((item) => item.id === own) : undefined
+  const chip = (active: boolean) =>
+    `rounded-full px-4 py-1.5 text-sm font-medium transition ${
+      active
+        ? 'bg-purple-600 text-white'
+        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'
+    }`
   const [counts, setCounts] = useState<Partial<Record<ProductGroupId, number>>>({})
   const [version, setVersion] = useState(0)
   const { currentUser } = useCurrentUserStore()
@@ -236,25 +251,71 @@ const ProductGroups = () => {
             key={item.id}
             type="button"
             onClick={() => router.replace(`?group=${item.id}`)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-              item.id === group.id
-                ? 'bg-purple-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'
-            }`}
+            className={chip(!ownGroup && item.id === group.id)}
           >
             {tx(item.title)}
             {counts[item.id] !== undefined && <span className="ml-1 opacity-80">({counts[item.id]})</span>}
           </button>
         ))}
-      </div>
-      <p className="text-sm text-gray-600 dark:text-gray-300">{tx(group.help)}</p>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <GroupList key={`${group.id}-in`} group={group.id} member canEdit={canEdit} version={version} onChanged={changed} />
-        {canEdit && (
-          <GroupList key={`${group.id}-out`} group={group.id} member={false} canEdit={canEdit} version={version} onChanged={changed} />
+        {customGroups.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => router.replace(`?own=${item.id}`)}
+            className={chip(ownGroup?.id === item.id)}
+            title={[item.published && tx('Published'), item.active && tx('On the home page')].filter(Boolean).join(' · ')}
+          >
+            {item.title}
+            <span className="ml-1 opacity-80">({item.productIds.length})</span>
+            {item.published && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-green-400" />}
+          </button>
+        ))}
+        {canEdit && !creating && (
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            className="rounded-full border border-dashed border-purple-400 px-4 py-1.5 text-sm font-medium text-purple-700 hover:bg-purple-50 dark:text-purple-300 dark:hover:bg-gray-700"
+          >
+            + {tx('New group')}
+          </button>
         )}
       </div>
+      {creating && (
+        <NewGroupForm
+          groups={customGroups}
+          onCancel={() => setCreating(false)}
+          onCreated={(next, id) => {
+            setCustomGroups(next)
+            setCreating(false)
+            router.replace(`?own=${id}`)
+          }}
+        />
+      )}
+
+      {ownGroup ? (
+        <CustomGroupEditor
+          key={ownGroup.id}
+          groups={customGroups}
+          id={ownGroup.id}
+          canEdit={canEdit}
+          onSaved={setCustomGroups}
+          onDeleted={(next) => {
+            setCustomGroups(next)
+            router.replace('?group=super-offer')
+          }}
+        />
+      ) : (
+        <>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{tx(group.help)}</p>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <GroupList key={`${group.id}-in`} group={group.id} member canEdit={canEdit} version={version} onChanged={changed} />
+            {canEdit && (
+              <GroupList key={`${group.id}-out`} group={group.id} member={false} canEdit={canEdit} version={version} onChanged={changed} />
+            )}
+          </div>
+        </>
+      )}
     </div>
   )
 }
