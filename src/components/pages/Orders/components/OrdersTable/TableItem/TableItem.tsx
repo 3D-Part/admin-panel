@@ -24,7 +24,7 @@ type TableItemType = {
   order: Order
   stepLists: StepLists
   profile?: CustomerProfile
-  // the logo of the picked courier, from Settings → Delivery
+  // the logo of the picked courier, from Orders → Delivery
   courierLogo?: string
 }
 

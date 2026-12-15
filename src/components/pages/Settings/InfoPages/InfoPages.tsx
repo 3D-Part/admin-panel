@@ -17,7 +17,7 @@ const pageKey = (slug: string) => `info:${slug}`
 
 /**
  * The picture at the top of the page, kept in the page images of the settings
- * (page "info:<slug>"), so it shows in Settings → Page images too.
+ * (page "info:<slug>"), so it shows in Website → Page images too.
  */
 const PageTopImage: React.FC<{
   image: PageImageSetting | null
@@ -48,7 +48,7 @@ const PageTopImage: React.FC<{
       <div>
         <p className="text-sm font-semibold text-gray-900 dark:text-white">{tx('Picture at the top of the page')}</p>
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          {tx('Optional. Shown above the title; also listed in Settings → Page images. Saved with Save page.')}
+          {tx('Optional. Shown above the title; also listed in Website → Page images. Saved with Save page.')}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">

@@ -1,5 +1,6 @@
 'use client'
 import { tx } from '@/shared/i18n'
+import { FEED_OWNERS, canSeeFeed } from '@/shared/helpers/feedAccess'
 
 import { Sidebar } from 'flowbite-react'
 import {
@@ -10,6 +11,7 @@ import {
   HiDocumentText,
   HiQuestionMarkCircle,
   HiPencilAlt,
+  HiGlobeAlt,
 } from 'react-icons/hi'
 import { MdUnsubscribe } from 'react-icons/md'
 import { IoMdPricetags, IoMdSettings } from 'react-icons/io'
@@ -55,6 +57,13 @@ const SideBar = () => {
     changeIsMobileMenuOpen(false)
   }
 
+  // a section of the settings page, shown in the menu where it belongs
+  const settingsTab = (name: string, tab: string) => ({
+    name: tx(name),
+    href: `${URLPartsEnum.SettingsGeneral}?tab=${tab}`,
+    requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
+  })
+
   // Filter menu items based on user permissions
   const getFilteredMenuItems = () => {
     const allMenuItems = [
@@ -84,6 +93,15 @@ const SideBar = () => {
             name: tx("Add new product"),
             href: URLPartsEnum.AddNewProduct,
             requiredPermissions: [PermissionEnum.PRODUCT_WRITE],
+          },
+          settingsTab('Product flags', 'product-flags'),
+          settingsTab('Ribbons', 'ribbons'),
+          {
+            name: tx("Product feed"),
+            href: URLPartsEnum.SettingsFeed,
+            requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
+            // only the feed owners, whatever their permissions
+            onlyFor: FEED_OWNERS,
           },
         ],
       },
@@ -168,6 +186,9 @@ const SideBar = () => {
             href: URLPartsEnum.OrderEmails,
             requiredPermissions: [PermissionEnum.ORDERS_READ],
           },
+          settingsTab('Invoice statuses', 'invoice-statuses'),
+          settingsTab('Order flags', 'order-flags'),
+          settingsTab('Delivery', 'delivery'),
         ],
       },
       {
@@ -187,6 +208,7 @@ const SideBar = () => {
             href: URLPartsEnum.GoogleAnalytics,
             requiredPermissions: [PermissionEnum.ANALYTICS_READ],
           },
+          settingsTab('Google Analytics connection', 'google-analytics'),
         ],
       },
       {
@@ -278,11 +300,22 @@ const SideBar = () => {
       },
       {
         name: tx("Users"),
-        news: 'users' as NewsKey,
         href: URLPartsEnum.Users,
         icon: FaUsers,
         open: false,
         requiredPermissions: PERMISSION_GROUPS.USERS,
+        children: [
+          {
+            name: tx("All customers"),
+            news: 'users' as NewsKey,
+            href: URLPartsEnum.Users,
+            requiredPermissions: PERMISSION_GROUPS.USERS,
+          },
+          settingsTab('Customer statuses', 'customer-flags'),
+          settingsTab('Discount tiers', 'discount-tiers'),
+          settingsTab('Avatars', 'avatars'),
+          settingsTab('E-mail list', 'order-mail'),
+        ],
       },
       {
         name: tx("Employees"),
@@ -293,11 +326,19 @@ const SideBar = () => {
       },
       {
         name: tx("Subscribers"),
-        news: 'subscribers' as NewsKey,
         href: URLPartsEnum.Subscribers,
         icon: MdUnsubscribe,
         open: false,
         requiredPermissions: PERMISSION_GROUPS.SUBSCRIBERS,
+        children: [
+          {
+            name: tx("All subscribers"),
+            news: 'subscribers' as NewsKey,
+            href: URLPartsEnum.Subscribers,
+            requiredPermissions: PERMISSION_GROUPS.SUBSCRIBERS,
+          },
+          settingsTab('Zoho Campaigns', 'zoho-campaigns'),
+        ],
       },
       {
         name: tx("Blog"),
@@ -305,39 +346,26 @@ const SideBar = () => {
         icon: HiPencilAlt,
         open: false,
         requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
+        children: [
+          {
+            name: tx("Blog posts"),
+            href: URLPartsEnum.Blog,
+            requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
+          },
+          settingsTab('WordPress connection', 'blog'),
+        ],
       },
       {
-        name: tx("Settings"),
-        href: URLPartsEnum.Settings,
-        icon: IoMdSettings,
-        open: true,
+        name: tx("Website"),
+        href: URLPartsEnum.SettingsMenu,
+        icon: HiGlobeAlt,
+        open: false,
         requiredPermissions: PERMISSION_GROUPS.SETTINGS,
         children: [
-          ...[
-            ['Top banner', 'banner'],
-            ['Home slider', 'home-slider'],
-            ['Home tiles', 'home-tiles'],
-            ['Page images', 'page-images'],
-            ['Discount tiers', 'discount-tiers'],
-            ['Invoice statuses', 'invoice-statuses'],
-            ['Customer statuses', 'customer-flags'],
-            ['Order flags', 'order-flags'],
-            ['Product flags', 'product-flags'],
-            ['Ribbons', 'ribbons'],
-            ['Avatars', 'avatars'],
-            ['Zoho Campaigns', 'zoho-campaigns'],
-            ['E-mail list', 'order-mail'],
-            ['Google Analytics', 'google-analytics'],
-            ['Blog (WordPress)', 'blog'],
-            ['Delivery', 'delivery'],
-            ['Company details', 'company'],
-            ['Social media', 'social-media'],
-            ['Chat assistant', 'assistant'],
-          ].map(([name, tab]) => ({
-            name: tx(name),
-            href: `${URLPartsEnum.SettingsGeneral}?tab=${tab}`,
-            requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
-          })),
+          settingsTab('Top banner', 'banner'),
+          settingsTab('Home slider', 'home-slider'),
+          settingsTab('Home tiles', 'home-tiles'),
+          settingsTab('Page images', 'page-images'),
           {
             name: tx("Menu"),
             href: URLPartsEnum.SettingsMenu,
@@ -348,11 +376,18 @@ const SideBar = () => {
             href: URLPartsEnum.SettingsInfoPages,
             requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
           },
-          {
-            name: tx("Product feed"),
-            href: URLPartsEnum.SettingsFeed,
-            requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
-          },
+          settingsTab('Social media', 'social-media'),
+        ],
+      },
+      {
+        name: tx("Settings"),
+        href: URLPartsEnum.Settings,
+        icon: IoMdSettings,
+        open: true,
+        requiredPermissions: PERMISSION_GROUPS.SETTINGS,
+        children: [
+          settingsTab('Company details', 'company'),
+          settingsTab('Chat assistant', 'assistant'),
         ],
       },
       {
@@ -364,6 +399,12 @@ const SideBar = () => {
         requiredPermissions: [] as PermissionEnum[],
       },
     ]
+
+    // an item for some accounts only is shown to exactly them
+    const childVisible = (child: { requiredPermissions: PermissionEnum[]; onlyFor?: string[] }) =>
+      child.onlyFor
+        ? canSeeFeed(currentUser?.email) && child.onlyFor.includes(String(currentUser?.email).trim().toLowerCase())
+        : hasAnyPermission(currentUser?.permissions, child.requiredPermissions, currentUser?.role)
 
     // Filter menu items based on user permissions
     return allMenuItems
@@ -379,13 +420,7 @@ const SideBar = () => {
 
         // If menu item has children, also check if user has permission for any child
         if (menuItem.children) {
-          const hasChildPermission = menuItem.children.some((child) =>
-            hasAnyPermission(
-              currentUser?.permissions,
-              child.requiredPermissions,
-              currentUser?.role
-            )
-          )
+          const hasChildPermission = menuItem.children.some((child) => childVisible(child))
           return hasMenuPermission || hasChildPermission
         }
 
@@ -394,13 +429,7 @@ const SideBar = () => {
       .map((menuItem) => {
         // Filter children based on permissions
         if (menuItem.children) {
-          const filteredChildren = menuItem.children.filter((child) =>
-            hasAnyPermission(
-              currentUser?.permissions,
-              child.requiredPermissions,
-              currentUser?.role
-            )
-          )
+          const filteredChildren = menuItem.children.filter((child) => childVisible(child))
           return {
             ...menuItem,
             children: filteredChildren,

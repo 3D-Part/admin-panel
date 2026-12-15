@@ -149,7 +149,7 @@ export const ZohoCampaignModal: React.FC<{ isOpen: boolean; onClose: () => void;
       <Modal.Body>
         {status && !connected && (
           <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-100">
-            {tx('Zoho Campaigns is not connected yet. Connect it in Settings → Zoho Campaigns.')}
+            {tx('Zoho Campaigns is not connected yet. Connect it in Subscribers → Zoho Campaigns.')}
           </div>
         )}
         {status?.error && (
@@ -272,7 +272,7 @@ export const ZohoCampaignModal: React.FC<{ isOpen: boolean; onClose: () => void;
           color="gray"
           isProcessing={busy === 'test'}
           disabled={!ready || !connected || !!busy || !status?.testListKey || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testEmail.trim())}
-          title={status?.testListKey ? undefined : tx('Pick the test list in Settings → Zoho Campaigns first')}
+          title={status?.testListKey ? undefined : tx('Pick the test list in Subscribers → Zoho Campaigns first')}
           onClick={sendTest}
         >
           {tx('Send a test to me')}

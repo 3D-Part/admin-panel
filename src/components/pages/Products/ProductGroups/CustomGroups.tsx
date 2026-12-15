@@ -292,7 +292,7 @@ export const CustomGroupEditor: React.FC<{
           )}
         </p>
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          {tx('Published: the group has its own page with its products, which can also go in the menu (Settings → Menu). On the home page: a slider under the sales, its Pogledaj sve opens the page. A group without products is not shown. Changes are on the site after Save, within 5 minutes.')}
+          {tx('Published: the group has its own page with its products, which can also go in the menu (Website → Menu). On the home page: a slider under the sales, its Pogledaj sve opens the page. A group without products is not shown. Changes are on the site after Save, within 5 minutes.')}
         </p>
         {changed && canEdit && (
           <p className="text-sm font-medium text-amber-600 dark:text-amber-400">{tx('Not saved yet: click Save.')}</p>

@@ -194,7 +194,7 @@ const sr: GuideSection[] = [
         title: 'Staviti ribbon ili okvir na artikal',
         steps: [
           'Otvori artikal → Stanje i dodaci.',
-          'Štikliraj ribbon (npr. Novo, Najprodavanije). Ribboni se prave u Podešavanja → Ribboni.',
+          'Štikliraj ribbon (npr. Novo, Najprodavanije). Ribboni se prave u Artikli → Ribboni.',
           'Po želji uključi okvir za isticanje i izaberi boju, pa sačuvaj.',
         ],
       },
@@ -220,13 +220,13 @@ const sr: GuideSection[] = [
           'Upiši naziv i klikni Napravi grupu. Od naziva se pravi adresa stranice, npr. /shop/grupa/novo-u-ponudi, i ne mijenja se ni kad promijeniš naziv.',
           'Desno pronađi artikle i dodaj ih. Lijevo im strelicama mijenjaš redoslijed ili ih izbacuješ.',
           'Uključi Pusti na web (svoja stranica) da grupa dobije stranicu, i Na početnoj (slider) ako je hoćeš i na početnoj.',
-          'Klikni Sačuvaj. Link stranice piše ispod prekidača; možeš ga staviti i u Podešavanja → Meni.',
+          'Klikni Sačuvaj. Link stranice piše ispod prekidača; možeš ga staviti i u Izgled sajta → Meni.',
         ],
       },
     ],
     notes: [
       'Artikli → Nema na stanju pokazuje sve čega nema, da znaš šta naručiti.',
-      'Zastavice artikala kupci nikad ne vide. Prave se u Podešavanja → Zastavice artikala.',
+      'Zastavice artikala kupci nikad ne vide. Prave se u Artikli → Zastavice artikala.',
       'Na sajtu se artikal pojavi na vrhu liste kad ga objaviš. Kad ga isključiš pa ponovo uključiš, opet ide na vrh, kao nov.',
     ],
   },
@@ -355,7 +355,7 @@ const sr: GuideSection[] = [
       {
         title: 'Podesiti tierove',
         steps: [
-          'Podešavanja → Tierovi popusta.',
+          'Kupci → Tierovi popusta.',
           'Za svaki tier upiši naziv, popust u % i od koliko KM potrošnje važi.',
           'Ako tier treba važiti samo za neke kategorije, klikni Izaberi kategorije i štikliraj ih. Jedna kvačica na glavnoj grupi pokriva i sve njene podkategorije. Pretraga pomaže da brzo nađeš kategoriju.',
           'Isti popust za sve postavi jedan procenat svim izabranim kategorijama.',
@@ -407,7 +407,7 @@ const sr: GuideSection[] = [
     ],
     notes: [
       'Ako je izabrano Svi pretplatnici, mejl ide SVIMA. Za par osoba prvo ih označi u tabeli i provjeri broj prije slanja.',
-      'Zoho se povezuje jednom u Podešavanja → Zoho Campaigns. Ako veza pukne, tamo klikni Poveži ponovo.',
+      'Zoho se povezuje jednom u Pretplatnici → Zoho Campaigns. Ako veza pukne, tamo klikni Poveži ponovo.',
       'Kampanja koja nije uspjela ima crveni red sa razlogom (npr. pošiljalac nije potvrđen u Zohu).',
     ],
   },
@@ -415,14 +415,14 @@ const sr: GuideSection[] = [
     id: 'email-list',
     title: 'Lista mejlova (svi kupci za CC/Bcc)',
     what: [
-      'Podešavanja → Lista mejlova ima svaku mejl adresu prodavnice tačno jednom: registrovane kupce i sve koji su ikad naručili.',
+      'Kupci → Lista mejlova ima svaku mejl adresu prodavnice tačno jednom: registrovane kupce i sve koji su ikad naručili.',
       'Adrese su u grupama po 100. Nove adrese se same dodaju na kraj liste.',
     ],
     tasks: [
       {
         title: 'Poslati mejl svim kupcima (npr. Black Friday)',
         steps: [
-          'Otvori Podešavanja → Lista mejlova.',
+          'Otvori Kupci → Lista mejlova.',
           'Kod Grupe 1 klikni Kopiraj. Grupa postane zelena.',
           'U Gmailu ili Outlooku otvori novi mejl, klikni Bcc i zalijepi (Ctrl+V). Doda se svih 100 adresa.',
           'Napiši naslov i tekst i pošalji.',
@@ -442,7 +442,7 @@ const sr: GuideSection[] = [
     what: [
       'Blog je WordPress sajt blog.3dpartshop.com. Postovi se pišu u adminu pod Blog, a početna sajta pokazuje zadnje objavljene.',
       'Info stranice su stranice kao Dostava ili Uslovi kupovine (adresa /info/…).',
-      'Meni (Podešavanja → Meni) je glavni meni na vrhu sajta.',
+      'Meni (Izgled sajta → Meni) je glavni meni na vrhu sajta.',
     ],
     tasks: [
       {
@@ -459,12 +459,12 @@ const sr: GuideSection[] = [
           'Info stranice → nova stranica.',
           'Upiši naslov, adresu i tekst. Uključi Objavljeno i izaberi da li ide u podnožje sajta.',
           'Slika na vrhu (nije obavezna): u dijelu Slika na vrhu stranice izaberi sliku za računar (2880 x 1080) i za telefon (1080 x 1680).',
-          'Sačuvaj stranicu. Slika se vidi i u Podešavanja → Slike stranica, gdje se može birati i info stranica.',
+          'Sačuvaj stranicu. Slika se vidi i u Izgled sajta → Slike stranica, gdje se može birati i info stranica.',
         ],
       },
     ],
     notes: [
-      'Blog se povezuje jednom u Podešavanja → Blog (WordPress), sa WordPress korisnikom i lozinkom. Ako post ne može da se sačuva, poruka kaže da provjeriš vezu. Tekst ostaje u editoru, ništa se ne gubi.',
+      'Blog se povezuje jednom u Blog → Veza s WordPressom, sa WordPress korisnikom i lozinkom. Ako post ne može da se sačuva, poruka kaže da provjeriš vezu. Tekst ostaje u editoru, ništa se ne gubi.',
     ],
   },
   {
@@ -482,7 +482,7 @@ const sr: GuideSection[] = [
       {
         title: 'Promijeniti sliku ili tekst na početnoj',
         steps: [
-          'Podešavanja → Slajder na početnoj (ili Pločice na početnoj).',
+          'Izgled sajta → Slajder na početnoj (ili Pločice na početnoj).',
           'Promijeni sliku, tekst ili link. Pregled odmah pokazuje kako izgleda.',
           'Sačuvaj podešavanja. Na sajtu se vidi za najviše 5 minuta.',
         ],
@@ -501,7 +501,7 @@ const sr: GuideSection[] = [
       {
         title: 'Dodati poštu za dostavu',
         steps: [
-          'Podešavanja → Dostava → Dodaj poštu.',
+          'Narudžbe → Dostava → Dodaj poštu.',
           'Dodaj logo, upiši naziv (npr. BH Pošta), cijenu i opis za kupca (npr. za koliko dana stiže).',
           'Strelicama poredaj pošte. Prva je kupcu unaprijed izabrana.',
           'Sačuvaj podešavanja (Save Settings).',
@@ -510,7 +510,7 @@ const sr: GuideSection[] = [
       {
         title: 'Besplatna dostava preko limita',
         steps: [
-          'Podešavanja → Dostava.',
+          'Narudžbe → Dostava.',
           'Uključi Besplatna dostava preko limita i upiši od kojeg iznosa (cijena artikala).',
           'Sačuvaj. Isključeno znači da se dostava plaća (osim kod pošte sa svojim limitom).',
         ],
@@ -518,7 +518,7 @@ const sr: GuideSection[] = [
       {
         title: 'Poseban limit za jednu poštu',
         steps: [
-          'Podešavanja → Dostava, kod pošte upiši Besplatna od (KM).',
+          'Narudžbe → Dostava, kod pošte upiši Besplatna od (KM).',
           'Sa tom poštom je dostava besplatna od tog iznosa, bez obzira na opšti limit i prekidač.',
           'Prazno polje: za tu poštu važi opšti limit (ili se uvijek plaća ako je prekidač isključen). Sačuvaj podešavanja.',
           'Da pošta nikad ne bude besplatna, isključi njen prekidač Može biti besplatna. Sajt za nju onda ne piše ništa o besplatnoj dostavi.',
@@ -557,7 +557,7 @@ const sr: GuideSection[] = [
     ],
     notes: [
       'Sa filterom po kategoriji ili proizvođaču broje se samo te stavke, a narudžba nosi svoj dio dostave. Ručno dodane stavke predračuna (bez artikla) broje se samo bez filtera.',
-      'Google Analytics se povezuje jednom u Podešavanja → Google Analytics (Property ID i JSON ključ servisnog naloga iz Google Clouda). Ako provjera veze ne uspije, poruka kaže zašto.',
+      'Google Analytics se povezuje jednom u Analitika → Google Analytics veza (Property ID i JSON ključ servisnog naloga iz Google Clouda). Ako provjera veze ne uspije, poruka kaže zašto.',
     ],
   },
   {
@@ -650,8 +650,8 @@ const sr: GuideSection[] = [
       'Ne mogu poslati predračun: provjeri da je u Podešavanja → Podaci o firmi upisan žiro račun i da ponuda ima mejl kupca.',
       'Predračun ima pogrešne artikle: klikni Ponovo popuni iz narudžbe.',
       'Ne vidim narudžbu firme u Sve narudžbe: firme su u Ponudama. U Sve narudžbe se vide samo uz prekidač Prikaži firme.',
-      'Newsletter nije poslan: crveni red ispod kampanje kaže razlog. Najčešće treba ponovo Poveži u Podešavanja → Zoho Campaigns.',
-      'Blog ne čuva post: Podešavanja → Blog (WordPress) → Provjeri vezu.',
+      'Newsletter nije poslan: crveni red ispod kampanje kaže razlog. Najčešće treba ponovo Poveži u Pretplatnici → Zoho Campaigns.',
+      'Blog ne čuva post: Blog → Veza s WordPressom → Provjeri vezu.',
       'Stanje se ne slaže: Magacin → Istorija pokazuje svaku promjenu.',
       'Ništa od ovoga: zapiši šta si kliknuo, šta je pisalo na ekranu (najbolje slika ekrana) i pošalji to.',
     ],
@@ -808,7 +808,7 @@ const en: GuideSection[] = [
         title: 'Put a ribbon or a frame on a product',
         steps: [
           'Open the product → Stock & extras.',
-          'Tick a ribbon (e.g. New, Best seller). Ribbons are made in Settings → Ribbons.',
+          'Tick a ribbon (e.g. New, Best seller). Ribbons are made in Products → Ribbons.',
           'Optionally switch on the highlight frame and pick a color, then save.',
         ],
       },
@@ -831,13 +831,13 @@ const en: GuideSection[] = [
           'Type the name and click Create group. The page address is made from the name, e.g. /shop/grupa/novo-u-ponudi, and stays when you rename the group.',
           'Find products on the right and add them. On the left, the arrows change their order and the x takes them out.',
           'Turn on Published (its own page) to give the group a page, and On the home page (slider) to show it on the home page too.',
-          'Click Save. The page link is under the switches; you can also put it in Settings → Menu.',
+          'Click Save. The page link is under the switches; you can also put it in Website → Menu.',
         ],
       },
     ],
     notes: [
       'Products → Out of stock shows everything that is missing, so you know what to order.',
-      'Customers never see product flags. They are made in Settings → Product flags.',
+      'Customers never see product flags. They are made in Products → Product flags.',
       'A product shows at the top of the site when it is published. Switched off and on again, it goes back to the top, like a new one.',
     ],
   },
@@ -938,7 +938,7 @@ const en: GuideSection[] = [
       {
         title: 'Set up the tiers',
         steps: [
-          'Settings → Discount tiers.',
+          'Customers → Discount tiers.',
           'For each tier type the name, the discount in % and the spending in KM it starts from.',
           'If a tier should hold only for some categories, click Pick categories and tick them. One tick on a main group covers all its subcategories. The search finds a category fast.',
           'Same discount for all sets one percent on all picked categories.',
@@ -980,7 +980,7 @@ const en: GuideSection[] = [
     ],
     notes: [
       'If Everyone is chosen, the e-mail goes to EVERYONE. For a few people, tick them in the table first and check the number before sending.',
-      'Zoho is connected once in Settings → Zoho Campaigns. If the connection breaks, click Connect there again.',
+      'Zoho is connected once in Subscribers → Zoho Campaigns. If the connection breaks, click Connect there again.',
       'A campaign that failed has a red line with the reason (e.g. the sender is not verified in Zoho).',
     ],
   },
@@ -988,14 +988,14 @@ const en: GuideSection[] = [
     id: 'email-list',
     title: 'E-mail list (all customers for CC/Bcc)',
     what: [
-      'Settings → E-mail list has every e-mail address of the shop exactly once: the registered customers and everyone who ever ordered.',
+      'Customers → E-mail list has every e-mail address of the shop exactly once: the registered customers and everyone who ever ordered.',
       'The addresses are in groups of 100. New addresses join at the end by themselves.',
     ],
     tasks: [
       {
         title: 'E-mail all customers (e.g. Black Friday)',
         steps: [
-          'Open Settings → E-mail list.',
+          'Open Customers → E-mail list.',
           'Click Copy on Group 1. The group turns green.',
           'In Gmail or Outlook open a new e-mail, click Bcc and paste (Ctrl+V). All 100 addresses are added.',
           'Write the subject and the text and send.',
@@ -1015,7 +1015,7 @@ const en: GuideSection[] = [
     what: [
       'The blog is the WordPress site blog.3dpartshop.com. Posts are written in the admin under Blog, and the home page of the site shows the latest ones.',
       'Info pages are pages such as Delivery or Terms (address /info/…).',
-      'The Menu (Settings → Menu) is the main menu at the top of the site.',
+      'The Menu (Website → Menu) is the main menu at the top of the site.',
     ],
     tasks: [
       {
@@ -1028,12 +1028,12 @@ const en: GuideSection[] = [
           'Info pages → new page.',
           'Type the title, the address and the text. Switch on Published and choose whether it goes into the footer.',
           'Picture on top (optional): in Picture at the top of the page pick the desktop image (2880 x 1080) and the phone image (1080 x 1680).',
-          'Save page. The picture also shows in Settings → Page images, where an info page can be picked too.',
+          'Save page. The picture also shows in Website → Page images, where an info page can be picked too.',
         ],
       },
     ],
     notes: [
-      'The blog is connected once in Settings → Blog (WordPress) with a WordPress user and password. If a post cannot be saved, the message says to check the connection. The text stays in the editor, nothing is lost.',
+      'The blog is connected once in Blog → WordPress connection with a WordPress user and password. If a post cannot be saved, the message says to check the connection. The text stays in the editor, nothing is lost.',
     ],
   },
   {
@@ -1050,7 +1050,7 @@ const en: GuideSection[] = [
     tasks: [
       {
         title: 'Change a picture or a text on the home page',
-        steps: ['Settings → Home slider (or Home tiles).', 'Change the picture, text or link. The preview shows it at once.', 'Save Settings. The site shows it within 5 minutes.'],
+        steps: ['Website → Home slider (or Home tiles).', 'Change the picture, text or link. The preview shows it at once.', 'Save Settings. The site shows it within 5 minutes.'],
       },
     ],
   },
@@ -1066,7 +1066,7 @@ const en: GuideSection[] = [
       {
         title: 'Add a courier',
         steps: [
-          'Settings → Delivery → Add courier.',
+          'Orders → Delivery → Add courier.',
           'Add the logo, type the name (e.g. BH Pošta), the price and the description for the customer (e.g. how many days it takes).',
           'Order the couriers with the arrows. The first one is picked for the customer in advance.',
           'Save Settings.',
@@ -1075,7 +1075,7 @@ const en: GuideSection[] = [
       {
         title: 'Free delivery over a limit',
         steps: [
-          'Settings → Delivery.',
+          'Orders → Delivery.',
           'Switch on Free delivery over a limit and type from which amount (the products price).',
           'Save. Switched off means the delivery is paid (except with a courier that has its own limit).',
         ],
@@ -1083,7 +1083,7 @@ const en: GuideSection[] = [
       {
         title: 'Own limit for one courier',
         steps: [
-          'Settings → Delivery, type Free from (KM) on the courier.',
+          'Orders → Delivery, type Free from (KM) on the courier.',
           'With that courier the delivery is free from that amount, whatever the shop limit and switch say.',
           'Empty: the shop limit applies to that courier (or it is always paid when the switch is off). Save Settings.',
           'For a courier that is never free, switch off its Can be free. The site then says nothing about free delivery for it.',
@@ -1122,7 +1122,7 @@ const en: GuideSection[] = [
     ],
     notes: [
       'With a category or manufacturer filter only those lines count, and each order carries its share of the delivery. Hand-typed proforma lines (no product) count only without a filter.',
-      'Google Analytics is connected once in Settings → Google Analytics (Property ID and the JSON key of a Google Cloud service account). If the check fails, the message says why.',
+      'Google Analytics is connected once in Analytics → Google Analytics connection (Property ID and the JSON key of a Google Cloud service account). If the check fails, the message says why.',
     ],
   },
   {
@@ -1206,8 +1206,8 @@ const en: GuideSection[] = [
       'The proforma cannot be sent: check that Settings → Company details has the bank account and that the offer has the customer\'s e-mail.',
       'The proforma has the wrong products: click Fill again from the order.',
       'A company\'s order is not in All orders: companies are in Offers. All orders shows them only with Show companies on.',
-      'The newsletter was not sent: the red line under the campaign says why. Usually Connect again in Settings → Zoho Campaigns.',
-      'The blog does not save a post: Settings → Blog (WordPress) → Check the connection.',
+      'The newsletter was not sent: the red line under the campaign says why. Usually Connect again in Subscribers → Zoho Campaigns.',
+      'The blog does not save a post: Blog → WordPress connection → Check the connection.',
       'The stock does not add up: Warehouse → History shows every change.',
       'None of these: write down what you clicked and what the screen said (a screenshot is best) and send it.',
     ],

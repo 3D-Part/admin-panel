@@ -334,7 +334,7 @@ const UserDetails: React.FC<UserDetailsType> = ({
                   ))}
                 </Select>
                 <span className="text-sm text-gray-500 dark:text-gray-400">
-                  {tx("Set by hand. Percentages and thresholds are in Settings → Discount tiers")}
+                  {tx("Set by hand. Percentages and thresholds are in Customers → Discount tiers")}
                 </span>
               </div>
               {tierInfo && (

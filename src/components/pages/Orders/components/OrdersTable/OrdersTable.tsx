@@ -29,7 +29,7 @@ export const OrdersTable = () => {
   const { getShopSettings } = useShopSettingsStore()
   // the steps of orders and of offers; each row picks by its status
   const [stepLists, setStepLists] = useState<StepLists>({ orders: [], offers: [] })
-  // courier name -> its logo (Settings → Delivery); an order keeps the name
+  // courier name -> its logo (Orders → Delivery); an order keeps the name
   const [courierLogos, setCourierLogos] = useState<Record<string, string>>({})
 
   useEffect(() => {

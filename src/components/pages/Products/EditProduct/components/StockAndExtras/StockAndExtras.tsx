@@ -188,7 +188,7 @@ const StockAndExtras = () => {
       <div>
         <p className="mb-1 text-sm font-medium text-gray-900 dark:text-white">{tx('Ribbons')}</p>
         <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
-          {tx("The card in the shop shows the product's ribbon that comes first in Settings → Ribbons, the product page all of them. Names, colors, icons and their order are set there.")}
+          {tx("The card in the shop shows the product's ribbon that comes first in Products → Ribbons, the product page all of them. Names, colors, icons and their order are set there.")}
         </p>
         {ribbons === null ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">{tx('Loading...')}</p>
@@ -196,7 +196,7 @@ const StockAndExtras = () => {
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {tx('No ribbons yet.')}{' '}
             <a className="text-purple-600 hover:underline dark:text-purple-300" href="/settings/general?tab=ribbons">
-              {tx('Settings → Ribbons')}
+              {tx('Products → Ribbons')}
             </a>
           </p>
         ) : (

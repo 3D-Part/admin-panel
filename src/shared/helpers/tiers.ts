@@ -1,4 +1,4 @@
-// The discount tiers as the admin edits them (Settings → Discount tiers).
+// The discount tiers as the admin edits them (Customers → Discount tiers).
 // The API reads the same list; settings saved before it existed hold three
 // fixed tiers, which read here as a list of three.
 

@@ -44,7 +44,7 @@ export const blogError = (error: any, fallback = 'The blog could not be reached'
  */
 export const showBlogError = (error: any, fallback = 'The blog could not be reached') => {
   if (error?.response?.data) return
-  toast(`${tx(fallback)}. ${tx('Check the connection: Settings → Blog (WordPress).')}`, {
+  toast(`${tx(fallback)}. ${tx('Check the connection: Blog → WordPress connection.')}`, {
     type: 'error',
     autoClose: 6000,
   })

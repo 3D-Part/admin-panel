@@ -84,7 +84,7 @@ export const deliverySettings = (form: DeliveryForm) => ({
 })
 
 /**
- * Settings → Delivery: the couriers the customer picks from at the checkout
+ * Orders → Delivery: the couriers the customer picks from at the checkout
  * (logo, name, price, description) and free delivery over a limit, switched
  * on or off. With no courier the site has one delivery price, as before.
  */

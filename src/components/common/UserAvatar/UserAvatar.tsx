@@ -4,7 +4,7 @@ import { avatarOf, useCustomerAvatars } from '@/shared/helpers/avatars'
 
 /**
  * The avatar a customer picked on the shop, or their first letter when they
- * have not picked one (or it was removed in Settings → Avatars). The name of the avatar shows on hover.
+ * have not picked one (or it was removed in Customers → Avatars). The name of the avatar shows on hover.
  */
 export const UserAvatar: React.FC<{ image?: string | null; name?: string; size?: number }> = ({
   image,

@@ -107,7 +107,7 @@ const NotConnected: React.FC<{ missing: GaNotConnected['missing'] }> = ({ missin
       <li>{tx('IAM & Admin → Service Accounts → Create service account (no roles needed). Open it → Keys → Add key → Create new key → JSON; a .json file is downloaded.')}</li>
       <li>{tx('Google Analytics → Admin → Property access management → + → add the service account e-mail (…@….iam.gserviceaccount.com) with the Viewer role.')}</li>
       <li>{tx('Google Analytics → Admin → Property details: copy the Property ID (a number).')}</li>
-      <li>{tx('Here: Settings → Google Analytics: paste the property ID, load the JSON file, Save Settings, then Check the connection.')}</li>
+      <li>{tx('Here: Analytics → Google Analytics connection: paste the property ID, load the JSON file, Save Settings, then Check the connection.')}</li>
     </ol>
     <div className="mt-5 flex flex-wrap gap-2">
       <Button size="sm" href={`${URLPartsEnum.SettingsGeneral}?tab=google-analytics`}>

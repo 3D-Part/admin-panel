@@ -117,7 +117,7 @@ export const ProductFlagPicker: React.FC<{
   if (types.length === 0) {
     return compact ? null : (
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        {tx('No product flags yet. Add them in Settings → Product flags.')}
+        {tx('No product flags yet. Add them in Products → Product flags.')}
       </p>
     )
   }

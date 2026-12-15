@@ -1,7 +1,9 @@
 'use client'
 import { tx } from '@/shared/i18n'
-import FeedAPI, { FeedPartner, feedUrl } from '@/services/feed'
+import FeedAPI, { FeedPartner, FeedRead, feedUrl } from '@/services/feed'
 import { shortDateTime } from '@/shared/helpers/dateTimeFormat'
+import { canSeeFeed } from '@/shared/helpers/feedAccess'
+import { useCurrentUserStore } from '@/store/store'
 
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, TextInput, ToggleSwitch } from 'flowbite-react'
@@ -40,10 +42,51 @@ const LinkRow: React.FC<{ label: string; url: string; active: boolean }> = ({ la
   </div>
 )
 
+/** The reads as a table: when, address, format, products, program. */
+const ReadsTable: React.FC<{ reads: FeedRead[] | null; empty: string }> = ({ reads, empty }) => {
+  if (!reads) return <p className="text-xs text-gray-500">…</p>
+  if (reads.length === 0) return <p className="text-xs text-gray-500 dark:text-gray-400">{empty}</p>
+  return (
+    <div className="max-h-80 overflow-auto rounded border border-gray-200 dark:border-gray-700">
+      <table className="w-full text-left text-xs">
+        <thead className="sticky top-0 bg-gray-100 text-gray-600 dark:bg-gray-900 dark:text-gray-300">
+          <tr>
+            <th className="px-2 py-1.5">{tx('Time')}</th>
+            <th className="px-2 py-1.5">{tx('IP address')}</th>
+            <th className="px-2 py-1.5">{tx('Format')}</th>
+            <th className="px-2 py-1.5">{tx('Products')}</th>
+            <th className="px-2 py-1.5">{tx('Program')}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          {reads.map((read) => (
+            <tr key={read.id} className={read.ok ? '' : 'bg-red-50 dark:bg-red-900/20'}>
+              <td className="whitespace-nowrap px-2 py-1">{shortDateTime(read.createdAt, true)}</td>
+              <td className="whitespace-nowrap px-2 py-1 font-mono">{read.ip}</td>
+              <td className="px-2 py-1 uppercase">{read.format}</td>
+              <td className="px-2 py-1">{read.ok ? read.items : <span className="text-red-600 dark:text-red-400">{tx('refused')}</span>}</td>
+              <td className="max-w-[18rem] truncate px-2 py-1 text-gray-500" title={read.userAgent}>
+                {read.userAgent || '—'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 const PartnerCard: React.FC<{ partner: FeedPartner; onChanged: () => void }> = ({ partner, onChanged }) => {
   const [name, setName] = useState(partner.name)
   const [busy, setBusy] = useState(false)
+  const [reads, setReads] = useState<FeedRead[] | null>(null)
+  const [showReads, setShowReads] = useState(false)
   useEffect(() => setName(partner.name), [partner.name])
+  useEffect(() => {
+    if (!showReads) return
+    setReads(null)
+    FeedAPI.reads(partner.id).then(setReads).catch(() => setReads([]))
+  }, [showReads, partner.id, partner.accessCount])
 
   const run = async (action: () => Promise<unknown>, done: string, fallback: string) => {
     setBusy(true)
@@ -103,6 +146,17 @@ const PartnerCard: React.FC<{ partner: FeedPartner; onChanged: () => void }> = (
           : tx('Not read yet')}
       </p>
 
+      <div>
+        <button type="button" className="text-sm font-medium text-purple-700 hover:underline dark:text-purple-300" onClick={() => setShowReads((v) => !v)}>
+          {showReads ? tx('Hide the reads') : tx('Show the reads (time and IP address)')}
+        </button>
+        {showReads && (
+          <div className="mt-2">
+            <ReadsTable reads={reads} empty={tx('Not read yet')} />
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-wrap gap-2">
         <Button
           size="xs"
@@ -131,11 +185,41 @@ const PartnerCard: React.FC<{ partner: FeedPartner; onChanged: () => void }> = (
   )
 }
 
+/** Tries with a key that does not exist, to see whether someone guesses. */
+const WrongKeys = () => {
+  const [open, setOpen] = useState(false)
+  const [reads, setReads] = useState<FeedRead[] | null>(null)
+  useEffect(() => {
+    if (open) FeedAPI.wrongKeys().then(setReads).catch(() => setReads([]))
+  }, [open])
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+      <button type="button" className="text-sm font-medium text-purple-700 hover:underline dark:text-purple-300" onClick={() => setOpen((v) => !v)}>
+        {open ? tx('Hide the tries with a wrong key') : tx('Tries with a wrong key')}
+      </button>
+      {open && (
+        <div className="mt-2">
+          <ReadsTable reads={reads} empty={tx('None.')} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 /**
- * Settings → Product feed: the shops that may read our catalog (e.g. svex.ba),
+ * Products → Product feed: the shops that may read our catalog (e.g. svex.ba),
  * each with its own key and links, switched on or off here.
  */
 const FeedPartners = () => {
+  const { currentUser } = useCurrentUserStore()
+  if (currentUser && !canSeeFeed(currentUser.email)) {
+    return <p className="p-6 text-sm text-gray-500 dark:text-gray-400">{tx('Only admin@3dpartshop.com can see the product feed.')}</p>
+  }
+  if (!currentUser) return null
+  return <FeedPartnersPage />
+}
+
+const FeedPartnersPage = () => {
   const [partners, setPartners] = useState<FeedPartner[]>([])
   const [counts, setCounts] = useState<{ inStock: number; all: number } | null>(null)
   const [loading, setLoading] = useState(true)
@@ -206,6 +290,8 @@ const FeedPartners = () => {
         {partners.map((partner) => (
           <PartnerCard key={partner.id} partner={partner} onChanged={load} />
         ))}
+
+        <WrongKeys />
 
         <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
           <h2 className="font-semibold text-gray-900 dark:text-white">{tx('What the partner gets')}</h2>
