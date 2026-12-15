@@ -348,6 +348,11 @@ const SideBar = () => {
             href: URLPartsEnum.SettingsInfoPages,
             requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
           },
+          {
+            name: tx("Product feed"),
+            href: URLPartsEnum.SettingsFeed,
+            requiredPermissions: [PermissionEnum.SETTINGS_WRITE],
+          },
         ],
       },
       {

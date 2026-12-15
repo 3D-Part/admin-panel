@@ -50,6 +50,7 @@ export enum URLPartsEnum {
   SettingsGeneral = '/settings/general',
   SettingsMenu = '/settings/menu',
   SettingsInfoPages = '/settings/info-pages',
+  SettingsFeed = '/settings/feed',
 }
 
 export enum ErrorsEnum {
