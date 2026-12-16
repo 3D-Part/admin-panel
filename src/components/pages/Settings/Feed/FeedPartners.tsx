@@ -266,7 +266,7 @@ const FeedPartnersPage = () => {
 
         {counts && (
           <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-            {tx('In the feed now: {inStock} products in stock (of {all} published).', counts)}
+            {tx('In the feed now: {all} published products, {inStock} of them in stock; the others can be ordered (availability on_order).', counts)}
           </div>
         )}
 
@@ -296,13 +296,13 @@ const FeedPartnersPage = () => {
         <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
           <h2 className="font-semibold text-gray-900 dark:text-white">{tx('What the partner gets')}</h2>
           <p>
-            {tx('For each product: our id, category, name, retail price with VAT (MPC) and the sale price while a sale is on, brand, code, pictures, specifications, description, link to the product and when it last changed (lastUpdated).')}
+            {tx('For each product: our id, category, name, retail price with VAT (MPC) and the sale price while a sale is on, brand, code, availability (in_stock or on_order: not in stock, can still be ordered), pictures, specifications, description, link to the product and when it last changed (lastUpdated).')}
           </p>
           <p>
             {tx('Never: stock counts, purchase prices, suppliers, customers or orders. Only what the site already shows to everyone.')}
           </p>
           <p>
-            {tx('For the partner: read the whole feed once a day; a product that is not in it any more is not available. Adding &updatedSince=<time> gives only what changed after that time. At most 60 reads an hour per key.')}
+            {tx('For the partner: read the whole feed once a day; a product that is not in it any more is not sold any more. Adding &updatedSince=<time> gives only what changed after that time. At most 60 reads an hour per key.')}
           </p>
         </div>
       </div>
