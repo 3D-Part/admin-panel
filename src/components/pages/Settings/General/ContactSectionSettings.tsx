@@ -1,8 +1,11 @@
 'use client'
 import { tx } from '@/shared/i18n'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Button, Label, TextInput, Textarea } from 'flowbite-react'
+import { toast } from 'react-toastify'
+import { StoreManagerAPI } from '@/services'
+import { useS3ManagerStore } from '@/store/store'
 import { HiOutlineTrash, HiPlus, HiArrowUp } from 'react-icons/hi'
 
 /**
@@ -10,7 +13,7 @@ import { HiOutlineTrash, HiPlus, HiArrowUp } from 'react-icons/hi'
  * `contactSection`): title, text, button and contact lines added at will.
  */
 export type ContactItem = { id: string; label: string; value: string; link: string }
-export type ContactSection = { title: string; text: string; buttonLabel: string; items: ContactItem[] }
+export type ContactSection = { title: string; text: string; buttonLabel: string; image: string; items: ContactItem[] }
 
 export const DEFAULT_CONTACT_SECTION: ContactSection = {
   title: 'Povežite se sa 3D Part timom',
@@ -18,6 +21,7 @@ export const DEFAULT_CONTACT_SECTION: ContactSection = {
     '3D Part je vaš izbor za sve vrste 3D printanih dijelova i pribora! Naš je cilj pružiti vam **iznimnu kvalitetu proizvoda i usluga**, kako bismo zadovoljili sve vaše potrebe u 3D printanju. Ako imate pitanja, prijedloge ili trebate tehničku podršku, naš stručni tim je uvijek spreman pomoći.\n\n' +
     'Slobodno nas kontaktirajte putem e-maila, telefona ili društvenih mreža, a mi ćemo vam se rado obratiti u najkraćem mogućem roku. Bez obzira na vaše potrebe, možete računati na našu podršku i stručnost.',
   buttonLabel: 'Kontaktirajte nas',
+  image: '',
   items: [],
 }
 
@@ -44,6 +48,7 @@ export const contactSectionSettings = (section: ContactSection): ContactSection 
   title: section.title.trim(),
   text: section.text.trim(),
   buttonLabel: section.buttonLabel.trim(),
+  image: section.image,
   items: section.items.map((item) => ({
     id: item.id,
     label: item.label.trim(),
@@ -59,6 +64,10 @@ const PRESETS: { label: string; link: (value: string) => string; placeholder: st
   { label: 'Instagram', link: () => 'https://instagram.com/', placeholder: '@3dpartshop' },
   { label: 'Adresa', link: () => '', placeholder: 'Blagoja Parovića 108, Banja Luka' },
 ]
+
+// the site's own picture; the same file is in this app's public folder for the preview
+const DEFAULT_PICTURE = '/assets/contact-us.png'
+const pictureSrc = (image: string) => (image ? `${process.env.S3_URL}/${image}` : DEFAULT_PICTURE)
 
 const newId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
@@ -76,6 +85,27 @@ const ContactSectionSettings: React.FC<{
   onChange: (next: ContactSection) => void
 }> = ({ value, onChange }) => {
   const set = (patch: Partial<ContactSection>) => onChange({ ...value, ...patch })
+  const { getS3FormData } = useS3ManagerStore()
+  const [uploading, setUploading] = useState(false)
+
+  // stored in the image bucket like the product images
+  const upload = async (file?: File) => {
+    if (!file) return
+    setUploading(true)
+    const s3Data = await getS3FormData()
+    let uploaded = false
+    if (s3Data?.url) {
+      const formData = new FormData()
+      for (const [key, field] of Object.entries(s3Data.fields)) {
+        formData.append(key, field as string)
+      }
+      formData.append('file', file)
+      uploaded = await StoreManagerAPI.uploadImagesOnS3(formData, s3Data.url)
+      if (uploaded) set({ image: String(s3Data.fields.key) })
+    }
+    setUploading(false)
+    if (!uploaded) toast(tx('Upload failed'), { type: 'error', autoClose: 2500 })
+  }
   const setItem = (index: number, patch: Partial<ContactItem>) =>
     set({ items: value.items.map((item, i) => (i === index ? { ...item, ...patch } : item)) })
   const addItem = (label = '') => set({ items: [...value.items, { id: newId(), label, value: '', link: '' }] })
@@ -107,6 +137,26 @@ const ContactSectionSettings: React.FC<{
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             {tx('An empty line starts a new paragraph, **text** is bold.')}
           </p>
+        </div>
+        <div>
+          <Label htmlFor="contact-image" value={tx('Picture (wide, about 27:16, looks best)')} />
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" src={pictureSrc(value.image)} className="h-20 w-32 rounded-lg object-cover" />
+            <input
+              id="contact-image"
+              type="file"
+              accept="image/webp,image/jpeg,image/png"
+              disabled={uploading}
+              className="block text-sm text-gray-900 dark:text-white"
+              onChange={(e) => upload(e.target.files?.[0])}
+            />
+            {value.image && (
+              <Button size="xs" color="gray" onClick={() => set({ image: '' })}>
+                {tx("Use the site's picture")}
+              </Button>
+            )}
+          </div>
         </div>
         <div>
           <Label htmlFor="contact-button" value={tx('Button text')} />
@@ -183,6 +233,8 @@ const ContactSectionSettings: React.FC<{
       <div>
         <Label value={tx('Preview')} />
         <div className="mt-1 rounded-lg bg-gradient-to-r from-[rgba(36,99,235,0.69)] to-[#101010] p-6 text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" src={pictureSrc(value.image)} className="mb-5 aspect-[27/16] w-full rounded-lg object-cover" />
           <div className="mb-4 text-2xl font-bold">{value.title}</div>
           {value.text
             .split(/\n\s*\n/)

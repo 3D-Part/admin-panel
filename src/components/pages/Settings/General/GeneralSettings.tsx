@@ -87,7 +87,7 @@ const TABS: Record<string, { title: string; help: string }> = {
   },
   'contact-section': {
     title: 'Contact block',
-    help: 'The "Povežite se sa 3D Part timom" block near the bottom of the home page: its title, text, button and as many contact lines (phone, e-mail, Instagram, address, …) as you like. A line with a link opens it when clicked.',
+    help: 'The "Povežite se sa 3D Part timom" block near the bottom of the home page: its picture, title, text, button and as many contact lines (phone, e-mail, Instagram, address, …) as you like. A line with a link opens it when clicked.',
   },
   'page-images': {
     title: 'Page images',
