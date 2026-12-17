@@ -232,7 +232,7 @@ const UserDetails: React.FC<UserDetailsType> = ({
         size="4xl"
       >
         <Modal.Header>
-          {tx("User ID:")}{' '}<span className="text-gray-400">#{id}</span>
+          {tx("Customer ID:")}{' '}<span className="text-gray-400">#{id}</span>
         </Modal.Header>
         <Modal.Body>
           {/* the avatar the customer picked on the shop's profile page; the staff can change it */}
@@ -354,7 +354,7 @@ const UserDetails: React.FC<UserDetailsType> = ({
             <div className="w-full mt-4 p-4 rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800">
               <Label
                 htmlFor="discount"
-                value={tx("User Discount (%)")}
+                value={tx("Customer discount (%)")}
                 className="text-sm font-semibold text-purple-700 dark:text-purple-300 mb-2 block"
               />
               <div className="flex gap-3 items-center" onKeyDown={onDiscountEnter}>

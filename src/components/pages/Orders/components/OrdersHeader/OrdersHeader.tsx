@@ -6,6 +6,7 @@ import { ToggleSwitch } from 'flowbite-react'
 import { useOrdersStore } from '@/store/store'
 import OrdersSearch from './OrdersSearch'
 import OrdersSort from './OrdersSort'
+import OrdersFlagPicker from './OrdersFlagPicker'
 import { ExportButton } from '@/components/common'
 
 export const OrdersHeader = () => {
@@ -49,6 +50,7 @@ export const OrdersHeader = () => {
         }}
       />
       <OrdersSort />
+      <OrdersFlagPicker />
       <ExportButton kind="orders" />
       </div>
     </div>

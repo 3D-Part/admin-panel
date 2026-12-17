@@ -20,6 +20,8 @@ export type CourierForm = {
   freeFrom: string
   // never free with this courier
   noFree: boolean
+  // personal pickup: the customer comes for the parcel, always free
+  pickup: boolean
 }
 
 export type DeliveryForm = {
@@ -49,6 +51,7 @@ export const deliveryForm = (delivery: any): DeliveryForm => {
       active: courier.active !== false,
       freeFrom: Number(courier.freeFrom) > 0 ? String(courier.freeFrom) : '',
       noFree: courier.noFree === true,
+      pickup: courier.pickup === true,
     })),
   }
 }
@@ -60,7 +63,7 @@ export const deliveryFormProblem = (form: DeliveryForm): string | null => {
   }
   for (const courier of form.couriers) {
     if (!courier.name.trim()) return 'Every courier needs a name'
-    if (!(parseFloat(courier.price) >= 0)) return 'Every courier needs its price (0 or more)'
+    if (!courier.pickup && !(parseFloat(courier.price) >= 0)) return 'Every courier needs its price (0 or more)'
     if (courier.freeFrom.trim() && !(parseFloat(courier.freeFrom) >= 0)) return 'A courier\'s free delivery limit must be 0 or more'
   }
   return null
@@ -74,12 +77,13 @@ export const deliverySettings = (form: DeliveryForm) => ({
   couriers: form.couriers.map((courier) => ({
     id: courier.id,
     name: courier.name.trim(),
-    price: parseFloat(courier.price) || 0,
+    price: courier.pickup ? 0 : parseFloat(courier.price) || 0,
     description: courier.description.trim(),
     logo: courier.logo,
     active: courier.active,
-    freeFrom: !courier.noFree && parseFloat(courier.freeFrom) > 0 ? parseFloat(courier.freeFrom) : 0,
-    noFree: courier.noFree,
+    freeFrom: !courier.pickup && !courier.noFree && parseFloat(courier.freeFrom) > 0 ? parseFloat(courier.freeFrom) : 0,
+    noFree: courier.pickup ? false : courier.noFree,
+    pickup: courier.pickup,
   })),
 })
 
@@ -193,7 +197,12 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
               )}
             </div>
             <div className="space-y-3">
-              <div className={`grid gap-3 ${courier.noFree ? 'sm:grid-cols-[1fr_120px]' : 'sm:grid-cols-[1fr_120px_150px]'}`}>
+              {courier.pickup && (
+                <p className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-200">
+                  {tx('Personal pickup: the customer comes for the parcel, always free')}
+                </p>
+              )}
+              <div className={`grid gap-3 ${courier.pickup ? '' : courier.noFree ? 'sm:grid-cols-[1fr_120px]' : 'sm:grid-cols-[1fr_120px_150px]'}`}>
                 <div>
                   <Label htmlFor={`courier-name-${courier.id}`} value={tx('Name')} />
                   <TextInput
@@ -204,6 +213,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                     onChange={(e) => setCourier(courier.id, { name: e.target.value })}
                   />
                 </div>
+                {!courier.pickup && (
                 <div>
                   <Label htmlFor={`courier-price-${courier.id}`} value={tx('Price (KM)')} />
                   <TextInput
@@ -216,7 +226,8 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                     onChange={(e) => setCourier(courier.id, { price: e.target.value })}
                   />
                 </div>
-                {!courier.noFree && (
+                )}
+                {!courier.pickup && !courier.noFree && (
                 <div>
                   <Label htmlFor={`courier-free-${courier.id}`} value={tx('Free from (KM)')} />
                   <TextInput
@@ -231,6 +242,8 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                 </div>
                 )}
               </div>
+              {!courier.pickup && (
+              <>
               <ToggleSwitch
                 checked={!courier.noFree}
                 label={tx('Can be free')}
@@ -245,6 +258,8 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
                     ? tx('Empty: the shop limit applies ({limit} KM).', { limit: value.freeDeliveryLimit })
                     : tx('Empty: always paid with this courier.')}
               </p>
+              </>
+              )}
               <div>
                 <Label htmlFor={`courier-description-${courier.id}`} value={tx('Description for the customer (optional)')} />
                 <Textarea
@@ -292,6 +307,7 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
           </div>
         ))}
 
+        <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
           color="gray"
@@ -300,13 +316,41 @@ const DeliverySettings: React.FC<{ value: DeliveryForm; onChange: (value: Delive
             set({
               couriers: [
                 ...value.couriers,
-                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true, freeFrom: '', noFree: false },
+                { id: `c${Date.now()}`, name: '', price: value.cost || '', description: '', logo: '', active: true, freeFrom: '', noFree: false, pickup: false },
               ],
             })
           }
         >
           {tx('Add courier')}
         </Button>
+        {!value.couriers.some((courier) => courier.pickup) && (
+          <Button
+            size="sm"
+            color="gray"
+            disabled={value.couriers.length >= 10}
+            onClick={() =>
+              set({
+                couriers: [
+                  ...value.couriers,
+                  {
+                    id: `pickup${Date.now()}`,
+                    name: 'Lično preuzimanje',
+                    price: '0',
+                    description: 'Paket preuzimate lično u našoj radnji: Blagoja Parovića 108, Banja Luka. Javimo vam kad je spreman.',
+                    logo: '',
+                    active: true,
+                    freeFrom: '',
+                    noFree: false,
+                    pickup: true,
+                  },
+                ],
+              })
+            }
+          >
+            {tx('Add personal pickup')}
+          </Button>
+        )}
+        </div>
 
         {active.length === 0 && (
           <div className="max-w-xs">

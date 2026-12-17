@@ -2,7 +2,7 @@
 import { tx } from '@/shared/i18n'
 
 import React, { useEffect, useState } from 'react'
-import { Button, Label, TextInput } from 'flowbite-react'
+import { Button, Label, TextInput, Textarea } from 'flowbite-react'
 import { BackofficeAPI } from '@/services'
 import { AssistantUsage } from '@/services/backoffice'
 
@@ -11,6 +11,8 @@ export type AssistantForm = {
   provider: 'openai' | 'anthropic'
   // the most the chat may spend in a day, USD
   dailyBudgetUsd: string
+  // what the team teaches the chat, part of its prompt
+  knowledge: string
   // OpenAI
   model: string
   hasApiKey: boolean
@@ -27,6 +29,7 @@ export const DEFAULT_ASSISTANT_FORM: AssistantForm = {
   enabled: true,
   provider: 'openai',
   dailyBudgetUsd: '5',
+  knowledge: '',
   model: 'gpt-4o-mini',
   hasApiKey: false,
   apiKey: '',
@@ -37,11 +40,15 @@ export const DEFAULT_ASSISTANT_FORM: AssistantForm = {
   clearAnthropicApiKey: false,
 }
 
+// the API keeps at most this much
+export const MAX_KNOWLEDGE_LENGTH = 6000
+
 export const readAssistantForm = (stored: any): AssistantForm => ({
   ...DEFAULT_ASSISTANT_FORM,
   enabled: stored?.enabled !== false,
   provider: stored?.provider === 'anthropic' ? 'anthropic' : 'openai',
   dailyBudgetUsd: Number(stored?.dailyBudgetUsd) > 0 ? String(stored.dailyBudgetUsd) : DEFAULT_ASSISTANT_FORM.dailyBudgetUsd,
+  knowledge: typeof stored?.knowledge === 'string' ? stored.knowledge : '',
   model: stored?.model || DEFAULT_ASSISTANT_FORM.model,
   hasApiKey: !!stored?.hasApiKey,
   anthropicModel: stored?.anthropicModel || DEFAULT_ASSISTANT_FORM.anthropicModel,
@@ -53,6 +60,7 @@ export const assistantSettings = (form: AssistantForm) => ({
   enabled: form.enabled,
   provider: form.provider,
   dailyBudgetUsd: Number(form.dailyBudgetUsd) > 0 ? Math.min(Number(form.dailyBudgetUsd), 1000) : 5,
+  knowledge: form.knowledge.trim().slice(0, MAX_KNOWLEDGE_LENGTH),
   model: form.model.trim() || DEFAULT_ASSISTANT_FORM.model,
   anthropicModel: form.anthropicModel.trim() || DEFAULT_ASSISTANT_FORM.anthropicModel,
   ...(form.apiKey.trim() ? { apiKey: form.apiKey.trim() } : {}),
@@ -146,6 +154,25 @@ const AssistantSettings: React.FC<{
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
           {tx("When the chat spends this much in a day, it is hidden from the site until the next day and a notice shows in the admin. It protects the balance from someone who asks on purpose to spend it. A visitor is also stopped after 30 questions in 10 minutes, 60 in a day, or 5 off-topic questions in a row.")}
         </p>
+      </div>
+
+      <div>
+        <Label htmlFor="assistant-knowledge" value={tx("Teach the chat")} />
+        <Textarea
+          id="assistant-knowledge"
+          rows={8}
+          className="mt-1"
+          maxLength={MAX_KNOWLEDGE_LENGTH}
+          value={value.knowledge}
+          placeholder={tx("For example: We work Mon–Fri 9–17h and Saturday 9–13h. For beginners recommend PLA. A filament ordered by 12h is sent the same day.")}
+          onChange={(e) => set({ knowledge: e.target.value })}
+        />
+        <div className="mt-1 flex justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+          <p>
+            {tx("Facts, answers to frequent questions and how to talk to customers. The chat reads it before every answer and takes it as true; prices and stock still come from the shop. Write it in any language, one fact per line. Customers can see this text, so keep internal notes out of it.")}
+          </p>
+          <span className="shrink-0">{value.knowledge.length}/{MAX_KNOWLEDGE_LENGTH}</span>
+        </div>
       </div>
 
       <div>

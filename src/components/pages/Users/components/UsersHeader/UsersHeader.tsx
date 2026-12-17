@@ -6,6 +6,7 @@ import { ToggleSwitch } from 'flowbite-react'
 import { useUsersSliceStore } from '@/store/store'
 import UsersSearch from './UsersSearch'
 import UsersSort from './UsersSort'
+import UsersFlagPicker from './UsersFlagPicker'
 import { ExportButton } from '@/components/common'
 
 export const UsersHeader = () => {
@@ -27,6 +28,7 @@ export const UsersHeader = () => {
         }}
       />
       <UsersSort />
+      <UsersFlagPicker />
       <ExportButton kind="customers" />
     </div>
   )

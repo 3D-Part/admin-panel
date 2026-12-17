@@ -12,6 +12,9 @@ export interface OrdersSliceInterface {
   count: number
   sortFiled: string
   sortOrder: 'ASC' | 'DESC'
+  // sorting by a flag: the ticked flags go first; null: all ticked
+  flagPick: string[] | null
+  setFlagPick: (pick: string[] | null) => void
   orderFilter: object
   disputedOnly: boolean
   offersOnly: boolean
@@ -39,6 +42,7 @@ export const ordersSlice: StateCreator<OrdersSliceInterface> = (set, get) => ({
   count: 0,
   sortFiled: 'createdAt',
   sortOrder: 'DESC',
+  flagPick: null,
   orderFilter: {},
   disputedOnly: false,
   offersOnly: false,
@@ -68,8 +72,13 @@ export const ordersSlice: StateCreator<OrdersSliceInterface> = (set, get) => ({
     set({ orderFilter: data })
   },
 
+  // a new sort starts with every flag ticked again
   setSortField: (field: string, order: 'ASC' | 'DESC') => {
-    set({ sortFiled: field, sortOrder: order })
+    set({ sortFiled: field, sortOrder: order, flagPick: null })
+  },
+
+  setFlagPick: (pick: string[] | null) => {
+    set({ flagPick: pick })
   },
 
   fetchOrders: async (paginationData?: PaginationData) => {
@@ -78,6 +87,7 @@ export const ordersSlice: StateCreator<OrdersSliceInterface> = (set, get) => ({
     const sort = {
       field: get().sortFiled,
       order: get().sortOrder,
+      pick: get().flagPick,
     }
 
     try {

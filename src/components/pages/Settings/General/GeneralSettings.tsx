@@ -10,6 +10,13 @@ import { useSearchParams } from 'next/navigation'
 import DeliverySettings, { DeliveryForm, EMPTY_DELIVERY, deliveryForm, deliveryFormProblem, deliverySettings } from './DeliverySettings'
 import PageImages, { PageImage } from './PageImages'
 import ContentBannersSettings, { ContentBanner, contentBannersProblem, readContentBanners } from './ContentBannersSettings'
+import ContactSectionSettings, {
+  ContactSection,
+  DEFAULT_CONTACT_SECTION,
+  contactSectionProblem,
+  contactSectionSettings,
+  readContactSection,
+} from './ContactSectionSettings'
 import HomeTilesSettings, { HomeTile, DEFAULT_HOME_TILES, homeTilesProblem, readHomeTiles } from './HomeTilesSettings'
 import BillingOptions from './BillingOptions'
 import RibbonsSettings from './RibbonsSettings'
@@ -77,6 +84,10 @@ const TABS: Record<string, { title: string; help: string }> = {
   'home-tiles': {
     title: 'Home tiles',
     help: 'The two tiles under the slider on the home page, 3D filamenti and 3D printeri out of the box: picture, title, text, button and link of each. Without an uploaded picture a tile keeps the site\'s own.',
+  },
+  'contact-section': {
+    title: 'Contact block',
+    help: 'The "Povežite se sa 3D Part timom" block near the bottom of the home page: its title, text, button and as many contact lines (phone, e-mail, Instagram, address, …) as you like. A line with a link opens it when clicked.',
   },
   'page-images': {
     title: 'Page images',
@@ -150,7 +161,14 @@ const TABS: Record<string, { title: string; help: string }> = {
 
 interface BannerSettings {
   text: string
+  // the stripe's colours (#rrggbb); empty: the site's yellow with black text
+  background: string
+  color: string
 }
+
+const BANNER_BACKGROUND = '#fdb835'
+const BANNER_COLOR = '#000000'
+const HEX = /^#[0-9a-f]{6}$/i
 
 
 interface CompanyDetails {
@@ -192,6 +210,7 @@ interface SettingsFormData {
   zohoCampaigns: ZohoForm
   pageImages: PageImage[]
   homeTiles: HomeTile[]
+  contactSection: ContactSection
   siteRevalidate: SiteRevalidateForm
   contentBanners: ContentBanner[]
   billingOptions: BillingOption[]
@@ -206,6 +225,8 @@ const GeneralSettings = () => {
   const [formData, setFormData] = useState<SettingsFormData>({
     banner: {
       text: '',
+      background: '',
+      color: '',
     },
     delivery: EMPTY_DELIVERY,
     company: {
@@ -239,6 +260,7 @@ const GeneralSettings = () => {
     zohoCampaigns: DEFAULT_ZOHO_FORM,
     pageImages: [],
     homeTiles: DEFAULT_HOME_TILES,
+    contactSection: DEFAULT_CONTACT_SECTION,
     siteRevalidate: DEFAULT_SITE_REVALIDATE,
     contentBanners: [],
     billingOptions: [],
@@ -261,6 +283,8 @@ const GeneralSettings = () => {
         setFormData({
           banner: {
             text: settings.banner?.text || '',
+            background: HEX.test(settings.banner?.background || '') ? settings.banner.background : '',
+            color: HEX.test(settings.banner?.color || '') ? settings.banner.color : '',
           },
           delivery: deliveryForm(settings.delivery),
           company: {
@@ -297,6 +321,7 @@ const GeneralSettings = () => {
           zohoCampaigns: readZohoForm(settings.zohoCampaigns),
           pageImages: settings.pageImages ?? [],
           homeTiles: readHomeTiles(settings),
+          contactSection: readContactSection(settings),
           siteRevalidate: readSiteRevalidate(settings),
           contentBanners: readContentBanners(settings),
           billingOptions: readBillingOptions(settings),
@@ -414,6 +439,11 @@ const GeneralSettings = () => {
       toast(tx(tileProblem), { type: 'error', autoClose: 3500 })
       return
     }
+    const contactProblem = contactSectionProblem(formData.contactSection)
+    if (contactProblem) {
+      toast(tx(contactProblem), { type: 'error', autoClose: 3500 })
+      return
+    }
     const bannerProblem = contentBannersProblem(formData.contentBanners)
     if (bannerProblem) {
       toast(tx(bannerProblem), { type: 'error', autoClose: 3500 })
@@ -453,6 +483,8 @@ const GeneralSettings = () => {
       settings: {
         banner: {
           text: formData.banner.text,
+          background: formData.banner.background,
+          color: formData.banner.color,
         },
         delivery: deliverySettings(formData.delivery),
         company: {
@@ -503,6 +535,7 @@ const GeneralSettings = () => {
           buttonLabel: tile.buttonLabel.trim(),
           link: tile.link.trim(),
         })),
+        contactSection: contactSectionSettings(formData.contactSection),
         billingOptions: formData.billingOptions.filter((option) =>
           option.label.trim()
         ),
@@ -588,6 +621,53 @@ const GeneralSettings = () => {
                   value={formData.banner.text}
                   placeholder={tx("BLACK FRIDAY: 20% popusta na sve proizvode!")}
                 />
+              </div>
+
+              <div className="flex flex-wrap items-end gap-6">
+                {([
+                  ['background', 'Stripe colour', BANNER_BACKGROUND],
+                  ['color', 'Text colour', BANNER_COLOR],
+                ] as const).map(([key, label, fallback]) => (
+                  <div key={key}>
+                    <Label htmlFor={`banner-${key}`} value={tx(label)} />
+                    <div className="mt-1 flex items-center gap-2">
+                      <input
+                        id={`banner-${key}`}
+                        type="color"
+                        value={formData.banner[key] || fallback}
+                        onChange={(e) =>
+                          setFormData((prev) => ({ ...prev, banner: { ...prev.banner, [key]: e.target.value } }))
+                        }
+                        className="h-10 w-14 cursor-pointer rounded border border-gray-300 bg-transparent p-1 dark:border-gray-600"
+                      />
+                      <span className="font-mono text-sm text-gray-600 dark:text-gray-300">
+                        {formData.banner[key] || fallback}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+                {(formData.banner.background || formData.banner.color) && (
+                  <Button
+                    color="light"
+                    size="sm"
+                    onClick={() => setFormData((prev) => ({ ...prev, banner: { ...prev.banner, background: '', color: '' } }))}
+                  >
+                    {tx('Back to the yellow')}
+                  </Button>
+                )}
+              </div>
+
+              <div>
+                <p className="mb-1 text-sm text-gray-500 dark:text-gray-400">{tx('Preview')}</p>
+                <div
+                  className="flex h-12 items-center overflow-hidden whitespace-nowrap rounded-lg px-6 text-lg font-bold"
+                  style={{
+                    background: formData.banner.background || BANNER_BACKGROUND,
+                    color: formData.banner.color || BANNER_COLOR,
+                  }}
+                >
+                  {formData.banner.text || tx('BLACK FRIDAY: 20% popusta na sve proizvode!')}
+                </div>
               </div>
             </div>
           </div>
@@ -795,6 +875,15 @@ const GeneralSettings = () => {
               <HomeTilesSettings
                 value={formData.homeTiles}
                 onChange={(homeTiles) => setFormData({ ...formData, homeTiles })}
+              />
+            </div>
+          )}
+
+          {tab === 'contact-section' && (
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6">
+              <ContactSectionSettings
+                value={formData.contactSection}
+                onChange={(contactSection) => setFormData({ ...formData, contactSection })}
               />
             </div>
           )}

@@ -39,6 +39,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({ selected = {}, onToggle 
     totalPages,
     count,
     sortFiled,
+    flagPick,
     sortOrder,
   } = useUsersSliceStore()
 
@@ -69,7 +70,7 @@ export const UsersTable: React.FC<UsersTableProps> = ({ selected = {}, onToggle 
 
   useEffect(() => {
     fetchUsersData()
-  }, [currentPage, fetchUsersData, sortFiled, sortOrder])
+  }, [currentPage, fetchUsersData, sortFiled, sortOrder, flagPick])
 
   const handleUserClick = (user: User) => {
     setSelectedUser(user)

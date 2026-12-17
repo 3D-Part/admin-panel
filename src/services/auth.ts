@@ -41,6 +41,10 @@ const getNewAccessToken = async (body: {
   }
 }
 
+// only staff use the admin; a customer's shop account opens nothing here
+export const isStaff = (user: { role?: string } | null | undefined) =>
+  user?.role === 'admin' || user?.role === 'employee'
+
 const getCurrentUser = async (): Promise<User | null> => {
   try {
     const data = await API.get<User>(`${API_BASE_URL}/users/profile`)

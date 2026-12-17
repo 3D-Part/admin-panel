@@ -104,7 +104,7 @@ const SelectUsersModal: React.FC<SelectUsersModalType> = ({
     const responseData = await addUsersToPromoCode(data)
     setLoading(false)
     if (responseData) {
-      toast(tx("Users added to promo code"), {
+      toast(tx("Customers added to promo code"), {
         hideProgressBar: true,
         autoClose: 2000,
         type: 'success',
@@ -151,7 +151,7 @@ const SelectUsersModal: React.FC<SelectUsersModalType> = ({
       <Modal.Body className="flex flex-col gap-6">
         {/* SELECTED USERS */}
         <div className="mb-2 flex items-center gap-2">
-          <Label className="text-base" htmlFor="users" value={tx("Select Users: ")} />
+          <Label className="text-base" htmlFor="users" value={tx("Select customers: ")} />
           {/* {allUsers.length > 0 && (
             <div className="text-sm font-medium text-gray-900 dark:text-gray-300 flex flex-wrap gap-1">
               (
@@ -169,7 +169,7 @@ const SelectUsersModal: React.FC<SelectUsersModalType> = ({
           <Dropdown
             className="h-auto max-h-[400px] overflow-y-auto"
             dismissOnClick={false}
-            label={tx("Users")}
+            label={tx("Customers")}
           >
             {allUsers.map((user) => {
               const checked = initialUsers?.some(

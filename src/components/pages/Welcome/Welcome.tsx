@@ -89,7 +89,7 @@ export const Welcome = () => {
         currentUser.role
       )
     ) {
-      features.push(tx("Users Management"))
+      features.push(tx("Customer management"))
     }
     if (
       hasAnyPermission(

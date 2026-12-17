@@ -26,6 +26,7 @@ const getUsers = async (
   }
   queryParams.append('sort[order]', sortData.order)
   queryParams.append('sort[field]', sortData.field)
+  if (sortData.pick) queryParams.append('sort[pick]', sortData.pick.join(','))
 
   try {
     const data = await API.get<UsersData>(

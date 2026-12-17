@@ -19,7 +19,7 @@ const AssignUsers = () => {
   return (
     <div>
       <Button onClick={openSelectModal} color="purple" className="mt-6">
-        {tx("Assign Users")}
+        {tx("Assign customers")}
       </Button>
       <SelectUsersModal isOpen={isMOdalOpen} onClose={onClose} />
     </div>

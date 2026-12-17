@@ -13,6 +13,9 @@ export interface UsersSliceInterface {
   count: number
   sortFiled: string
   sortOrder: 'ASC' | 'DESC'
+  // sorting by a flag: the ticked flags go first; null: all ticked
+  flagPick: string[] | null
+  setFlagPick: (pick: string[] | null) => void
   usersFilters: {}
   disputedOnly: boolean
   changeDisputedOnly: (data: boolean) => void
@@ -40,6 +43,7 @@ export const usersSlice: StateCreator<UsersSliceInterface> = (set, get) => ({
   count: 0,
   sortFiled: 'createdAt',
   sortOrder: 'DESC',
+  flagPick: null,
   usersFilters: {},
   disputedOnly: false,
 
@@ -63,14 +67,20 @@ export const usersSlice: StateCreator<UsersSliceInterface> = (set, get) => ({
     set({ usersFilters: data })
   },
 
+  // a new sort starts with every flag ticked again
   setSortField: (field: string, order: 'ASC' | 'DESC') => {
-    set({ sortFiled: field, sortOrder: order })
+    set({ sortFiled: field, sortOrder: order, flagPick: null })
+  },
+
+  setFlagPick: (pick: string[] | null) => {
+    set({ flagPick: pick })
   },
 
   fetchUsers: async (paginationData?: PaginationData) => {
     const sort = {
       field: get().sortFiled,
       order: get().sortOrder,
+      pick: get().flagPick,
     }
 
     try {
@@ -103,6 +113,7 @@ export const usersSlice: StateCreator<UsersSliceInterface> = (set, get) => ({
     const sort = {
       field: get().sortFiled,
       order: get().sortOrder,
+      pick: get().flagPick,
     }
 
     try {

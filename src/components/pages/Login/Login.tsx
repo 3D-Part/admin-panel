@@ -4,7 +4,8 @@ import { Button, Label, TextInput } from 'flowbite-react'
 import { useRouter } from 'next/navigation'
 import { LoginData } from '@/shared/types'
 import { SyntheticEvent, useRef, useState } from 'react'
-import AuthAPI from '@/services/auth'
+import AuthAPI, { isStaff } from '@/services/auth'
+import { toast } from 'react-toastify'
 import { useCurrentUserStore } from '@/store/store'
 import Image from 'next/image'
 import { IoIosEyeOff, IoMdEye } from 'react-icons/io'
@@ -36,10 +37,15 @@ const Login = () => {
       // Fetch current user data after successful login
       setLoading(true)
       const userData = await getCurrentUser()
-      if (userData) {
-        setCurrentUser(userData)
-      }
       setLoading(false)
+      if (!isStaff(userData)) {
+        // a customer's shop account is not an admin account
+        await AuthAPI.logout()
+        toast(tx('This account has no access to the admin.'), { type: 'error', autoClose: 4000 })
+        setIsLoading(false)
+        return
+      }
+      setCurrentUser(userData!)
       router.push('/')
     }
     setIsLoading(false)

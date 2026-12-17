@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { useCurrentUserStore } from '@/store/store'
-import AuthAPI from '@/services/auth'
+import AuthAPI, { isStaff } from '@/services/auth'
 import { URLPartsEnum } from '@/shared/enums'
 
 interface AuthCheckProps {
@@ -39,10 +39,12 @@ const AuthCheck: React.FC<AuthCheckProps> = ({ children }) => {
         // Try to get current user data
         const userData = await AuthAPI.getCurrentUser()
 
-        if (userData) {
+        if (userData && isStaff(userData)) {
           setCurrentUser(userData)
           setIsChecking(false)
         } else {
+          // a customer's session from the shop is ended here, not let in
+          if (userData) await AuthAPI.logout()
           // If we can't get user data, redirect to login
           window.location.href = URLPartsEnum.Login
         }

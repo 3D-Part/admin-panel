@@ -7,6 +7,8 @@ export interface PaginationData {
 export interface SortParamsData {
   field: string
   order: 'ASC' | 'DESC'
+  // sorting by a flag: the ticked flags go first; null or left out: all ticked
+  pick?: string[] | null
 }
 
 // LOGIN

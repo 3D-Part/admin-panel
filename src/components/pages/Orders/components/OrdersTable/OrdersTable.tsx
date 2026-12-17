@@ -23,6 +23,7 @@ export const OrdersTable = () => {
     totalPages,
     count,
     sortFiled,
+    flagPick,
     sortOrder,
   } = useOrdersStore()
 
@@ -67,7 +68,7 @@ export const OrdersTable = () => {
 
   useEffect(() => {
     fetchOrdersData()
-  }, [currentPage, fetchOrdersData, sortFiled, sortOrder])
+  }, [currentPage, fetchOrdersData, sortFiled, sortOrder, flagPick])
 
   useEffect(() => {
     if (currentPage > totalPages && currentPage > 1) {

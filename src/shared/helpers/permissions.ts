@@ -104,7 +104,7 @@ export const EMPLOYEE_PERMISSION_SECTIONS: {
   { title: 'Warehouse', view: PermissionEnum.WAREHOUSE_READ, edit: PermissionEnum.WAREHOUSE_WRITE },
   { title: 'Promo Codes', view: PermissionEnum.PROMO_CODE_READ, edit: PermissionEnum.PROMO_CODE_WRITE },
   { title: 'Sales', view: PermissionEnum.SALE_READ, edit: PermissionEnum.SALE_WRITE },
-  { title: 'Users', hint: 'Customers; editing means their discount and points', view: PermissionEnum.USER_READ, edit: PermissionEnum.USER_WRITE },
+  { title: 'Customers', hint: 'Customers; editing means their discount and points', view: PermissionEnum.USER_READ, edit: PermissionEnum.USER_WRITE },
   { title: 'Subscribers', hint: 'Editing means sending the newsletter', view: PermissionEnum.SUBSCRIBER_READ, edit: PermissionEnum.SUBSCRIBER_WRITE },
   { title: 'Employees', hint: 'Editing means adding employees and their permissions', view: PermissionEnum.EMPLOYEE_READ, edit: PermissionEnum.EMPLOYEE_WRITE },
   { title: 'Settings', hint: 'Banners, slider, tiers, delivery, company, chat assistant and menu', edit: PermissionEnum.SETTINGS_WRITE },

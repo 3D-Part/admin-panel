@@ -299,7 +299,7 @@ const SideBar = () => {
         requiredPermissions: PERMISSION_GROUPS.SALES,
       },
       {
-        name: tx("Users"),
+        name: tx("Customers"),
         href: URLPartsEnum.Users,
         icon: FaUsers,
         open: false,
@@ -365,6 +365,7 @@ const SideBar = () => {
           settingsTab('Top banner', 'banner'),
           settingsTab('Home slider', 'home-slider'),
           settingsTab('Home tiles', 'home-tiles'),
+          settingsTab('Contact block', 'contact-section'),
           settingsTab('Page images', 'page-images'),
           {
             name: tx("Menu"),
