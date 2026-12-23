@@ -112,7 +112,7 @@ const EmailPool: React.FC = () => {
               })}
         </p>
         <div className="flex gap-2">
-          <Button size="xs" color="light" onClick={load} disabled={emails === null}>
+          <Button size="xs" color="light" type="button" onClick={load} disabled={emails === null}>
             <HiOutlineRefresh className="mr-1 h-4 w-4" />
             {tx('Refresh')}
           </Button>
@@ -120,6 +120,7 @@ const EmailPool: React.FC = () => {
             <Button
               size="xs"
               color="light"
+              type="button"
               onClick={() => {
                 setCopied({})
                 try {
@@ -140,25 +141,26 @@ const EmailPool: React.FC = () => {
         <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
           {tx('For someone who does not want to get the group e-mails. Only this list leaves them out: the customer, their orders and their order e-mails stay as they are.')}
         </p>
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            exclude()
-          }}
-        >
+        {/* not a form: this sits inside the settings form, and a submit here would save the settings */}
+        <div className="flex flex-wrap gap-2">
           <TextInput
             sizing="sm"
             type="email"
             value={toExclude}
             placeholder="ime@primjer.com"
             onChange={(e) => setToExclude(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                exclude()
+              }
+            }}
             className="min-w-[260px]"
           />
-          <Button size="xs" color="failure" type="submit" disabled={saving || !toExclude.trim()}>
+          <Button size="xs" color="failure" type="button" disabled={saving || !toExclude.trim()} onClick={exclude}>
             {tx('Leave out')}
           </Button>
-        </form>
+        </div>
         {excluded.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {excluded.map((email) => (
@@ -215,11 +217,11 @@ const EmailPool: React.FC = () => {
                 </span>
                 <div className="flex gap-2">
                   {done && (
-                    <Button size="xs" color="light" onClick={() => mark(keyOf(group), false)}>
+                    <Button size="xs" color="light" type="button" onClick={() => mark(keyOf(group), false)}>
                       {tx('Unmark')}
                     </Button>
                   )}
-                  <Button size="xs" color="purple" onClick={() => copy(group)}>
+                  <Button size="xs" color="purple" type="button" onClick={() => copy(group)}>
                     <HiOutlineClipboardCopy className="mr-1 h-4 w-4" />
                     {tx('Copy')}
                   </Button>
