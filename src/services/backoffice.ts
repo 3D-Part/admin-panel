@@ -494,7 +494,10 @@ const BackofficeAPI = {
   // the site drops its cached pages (Settings → Company details → Site refresh)
   revalidateSite: () => attempt(() => API.post<unknown, { ok: boolean; message: string }>(`${BASE}/site/revalidate`, {})),
   // every address of the shop once, oldest first (Customers → E-mail list)
-  getEmailPool: () => attempt(() => API.get<{ emails: string[] }>(`${BASE}/email-pool`)),
+  getEmailPool: () => attempt(() => API.get<{ emails: string[]; excluded?: string[] }>(`${BASE}/email-pool`)),
+  // addresses left out of the e-mail list only
+  setEmailPoolExcluded: (emails: string[]) =>
+    attempt(() => API.put<{ emails: string[] }, string[]>(`${BASE}/email-pool/excluded`, { emails })),
   // e-mails of the customers who ordered (Orders → Order Emails)
   listOrderEmails: (filter: OrderEmailsFilter) =>
     attempt(() =>

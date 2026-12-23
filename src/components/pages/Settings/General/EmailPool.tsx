@@ -2,9 +2,9 @@
 import { tx } from '@/shared/i18n'
 
 import React, { useEffect, useState } from 'react'
-import { Button, Spinner } from 'flowbite-react'
+import { Button, Spinner, TextInput } from 'flowbite-react'
 import { toast } from 'react-toastify'
-import { HiCheck, HiOutlineClipboardCopy, HiOutlineRefresh } from 'react-icons/hi'
+import { HiCheck, HiOutlineClipboardCopy, HiOutlineRefresh, HiX } from 'react-icons/hi'
 import { BackofficeAPI } from '@/services'
 
 const GROUP = 100
@@ -18,11 +18,44 @@ const GROUP = 100
 const EmailPool: React.FC = () => {
   const [emails, setEmails] = useState<string[] | null>(null)
   const [copied, setCopied] = useState<Record<string, boolean>>({})
+  // left out of this list only: the customer and their orders stay
+  const [excluded, setExcluded] = useState<string[]>([])
+  const [toExclude, setToExclude] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const load = async () => {
     setEmails(null)
     const data = await BackofficeAPI.getEmailPool()
     setEmails(data?.emails ?? [])
+    setExcluded(data?.excluded ?? [])
+  }
+
+  const saveExcluded = async (next: string[]) => {
+    setSaving(true)
+    const saved = await BackofficeAPI.setEmailPoolExcluded(next)
+    setSaving(false)
+    if (!saved) {
+      toast(tx('Could not save'), { type: 'error', autoClose: 2500 })
+      return false
+    }
+    await load()
+    return true
+  }
+
+  const exclude = async () => {
+    const email = toExclude.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast(tx('Not an e-mail address'), { type: 'error', autoClose: 2500 })
+      return
+    }
+    if (excluded.includes(email)) {
+      setToExclude('')
+      return
+    }
+    if (await saveExcluded([...excluded, email])) {
+      setToExclude('')
+      toast(tx('{email} is left out of the list', { email }), { type: 'success', autoClose: 2500 })
+    }
   }
 
   useEffect(() => {
@@ -100,6 +133,53 @@ const EmailPool: React.FC = () => {
             </Button>
           )}
         </div>
+      </div>
+
+      <div className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+        <p className="text-sm font-semibold text-gray-900 dark:text-white">{tx('Left out of this list')}</p>
+        <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+          {tx('For someone who does not want to get the group e-mails. Only this list leaves them out: the customer, their orders and their order e-mails stay as they are.')}
+        </p>
+        <form
+          className="flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            exclude()
+          }}
+        >
+          <TextInput
+            sizing="sm"
+            type="email"
+            value={toExclude}
+            placeholder="ime@primjer.com"
+            onChange={(e) => setToExclude(e.target.value)}
+            className="min-w-[260px]"
+          />
+          <Button size="xs" color="failure" type="submit" disabled={saving || !toExclude.trim()}>
+            {tx('Leave out')}
+          </Button>
+        </form>
+        {excluded.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {excluded.map((email) => (
+              <span
+                key={email}
+                className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+              >
+                {email}
+                <button
+                  type="button"
+                  title={tx('Put back into the list')}
+                  disabled={saving}
+                  onClick={() => saveExcluded(excluded.filter((e) => e !== email))}
+                  className="text-gray-500 hover:text-red-600"
+                >
+                  <HiX className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {emails === null && (
